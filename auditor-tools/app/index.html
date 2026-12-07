@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auditor Tools · Calcolatori della seduta</title>
+<meta name="description" content="Auditor Tools: Body Motion, calcolatrice, somma dei tempi, intervalli orari e statistiche delle ore di auditing.">
+<meta name="theme-color" content="#f2f4f8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auditor Tools">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Auditor Tools">
+<meta property="og:title" content="Auditor Tools · Calcolatori della seduta">
+<meta property="og:description" content="Body Motion, calcolatrice, tempi, intervalli e statistiche delle ore di auditing. Installabile sul telefono.">
+<meta property="og:url" content="https://abbicuraditestesso.it/auditor-tools/">
+<meta property="og:image" content="https://abbicuraditestesso.it/auditor-tools/app/og-image.png">
+<meta property="og:image:secure_url" content="https://abbicuraditestesso.it/auditor-tools/app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Auditor Tools: quadrante con lancetta">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://abbicuraditestesso.it/auditor-tools/app/og-image.png">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(fonts/sora-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(fonts/sora-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+
+/* App a schermate: Home con gli strumenti; ogni strumento ha una fascia colorata con il totale, l'elenco che scorre e la barra in basso */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --sunk:#f4f6fa; --fg:#1c1f24; --muted:#5c626b; --line:#d9dee8; --line2:#e2e6ee;
+  --neg:#b3392b; --on:#ffffff;
+  --c-ta:#1f4fa8; --t-ta:#e1e9fa; --c-calc:#0f7a62; --t-calc:#dcf1e9; --c-dur:#b5571f; --t-dur:#fbe9dc;
+  --c-int:#6b43b8; --t-int:#ece4fa; --c-stats:#1d3a52; --t-stats:#e1e9ef; --c-settings:#2b323d; --t-settings:#e6e8ec;
+  --x-ta:var(--c-ta); --x-calc:var(--c-calc); --x-dur:var(--c-dur); --x-int:var(--c-int); --x-stats:var(--c-stats); --x-settings:var(--c-settings);
+  --tc:var(--c-ta); --tt:var(--t-ta); --tx:var(--x-ta);
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --logo:"Sora","Figtree",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --shadow:0 1px 2px rgba(20,32,43,.05),0 4px 14px rgba(20,32,43,.05);
+  color-scheme:light; padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1318; --surface:#181d24; --sunk:#12171d; --fg:#e8ecf1; --muted:#9aa3ae; --line:#2a323d; --line2:#232a33;
+  --x-ta:#93b2f2; --x-calc:#6fd0b2; --x-dur:#f0a873; --x-int:#bba3f2; --x-stats:#9cc3e0; --x-settings:#c8cdd6;
+  --neg:#ec8b7c; --t-ta:#1c2b47; --t-calc:#14352d; --t-dur:#3a2618; --t-int:#2a2142; --t-stats:#1a2a37; --t-settings:#232830;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1318; --surface:#181d24; --sunk:#12171d; --fg:#e8ecf1; --muted:#9aa3ae; --line:#2a323d; --line2:#232a33;
+  --x-ta:#93b2f2; --x-calc:#6fd0b2; --x-dur:#f0a873; --x-int:#bba3f2; --x-stats:#9cc3e0; --x-settings:#c8cdd6;
+  --neg:#ec8b7c; --t-ta:#1c2b47; --t-calc:#14352d; --t-dur:#3a2618; --t-int:#2a2142; --t-stats:#1a2a37; --t-settings:#232830;
+  --shadow:none; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;display:flex;flex-direction:column}
+body[data-tool="ta"]{--tc:var(--c-ta);--tt:var(--t-ta);--tx:var(--x-ta)} body[data-tool="calc"]{--tc:var(--c-calc);--tt:var(--t-calc);--tx:var(--x-calc)}
+body[data-tool="dur"]{--tc:var(--c-dur);--tt:var(--t-dur);--tx:var(--x-dur)} body[data-tool="int"]{--tc:var(--c-int);--tt:var(--t-int);--tx:var(--x-int)}
+body[data-tool="stats"]{--tc:var(--c-stats);--tt:var(--t-stats);--tx:var(--x-stats)} body[data-tool="settings"]{--tc:var(--c-settings);--tt:var(--t-settings);--tx:var(--x-settings)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:560px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+
+.view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.wrap{padding-block:16px 40vh}
+
+/* Home */
+.home-top{flex:none;padding-block:14px 4px}
+.home-top .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:42px;height:42px;flex:none;display:block}
+.brand h1{font-family:var(--logo);font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1;white-space:nowrap}
+.brand h1 span{color:var(--c-ta)}
+.brand small{display:block;margin-top:5px;color:var(--muted);font-family:var(--logo);font-size:.6rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.icon-btn{width:46px;height:46px;flex:none;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--fg)}
+.icon-btn svg{width:22px;height:22px}
+.home h2{font-family:var(--logo);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0;text-wrap:balance}
+.home .lead{margin:6px 0 16px;color:var(--muted);font-size:.95rem}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card-tool{display:flex;align-items:center;gap:14px;min-height:92px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line2);
+  box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;color:var(--fg)}
+.card-tool:active{transform:scale(.99)}
+.chip{width:52px;height:52px;flex:none;border-radius:15px;display:grid;place-items:center;color:#fff}
+.chip svg{width:28px;height:28px}
+.card-tool .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.card-tool .nm{font-family:var(--logo);font-size:1.08rem;font-weight:600}
+.card-tool .ds{font-size:.88rem;color:var(--muted)}
+.card-tool .vv{font-family:var(--mono);font-weight:700;font-size:1.3rem;white-space:nowrap}
+.card-tool .chev{width:20px;height:20px;flex:none;color:var(--muted)}
+.sec-label{margin:22px 2px 10px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.install-card{margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.install-card span{flex:1 1 auto;font-size:.92rem;color:var(--muted)}
+
+/* Fascia colorata in cima agli strumenti */
+.band{flex:none;background:var(--tc);color:#fff;padding-block:12px 18px;border-radius:0 0 24px 24px}
+.band-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.band h2{margin:0;font-family:var(--logo);font-size:1.12rem;font-weight:700;text-align:center;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{height:44px;padding:0 12px 0 6px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;gap:2px;font-weight:600;font-size:.95rem;cursor:pointer;flex:none}
+.back svg{width:22px;height:22px}
+.band .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;width:44px;height:44px}
+.band-tot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
+.band-tot .lbl{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.band-tot .cnt{font-size:.88rem;color:rgba(255,255,255,.78);white-space:nowrap}
+.big{font-family:var(--mono);font-size:3rem;font-weight:700;line-height:1;white-space:nowrap}
+.big.pulse{animation:pulse .35s ease}
+@keyframes pulse{50%{transform:scale(1.05)}}
+
+/* Righe */
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.head,.row{display:grid;gap:8px;align-items:center}
+.c5{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 60px 30px}
+.c4{grid-template-columns:24px minmax(0,1.4fr) minmax(0,1fr) 30px}
+.head{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0 12px 6px}
+.head .r{text-align:right}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 12px;box-shadow:var(--shadow)}
+.row:focus-within{border-color:var(--tc);box-shadow:0 0 0 4px var(--tt)}
+.n{font-family:var(--mono);color:var(--muted);font-size:.82rem}
+.row input{width:100%;min-width:0;height:52px;font-family:var(--mono);font-weight:500;font-size:1.3rem;text-align:center;
+  padding:0 4px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--fg);font-variant-numeric:tabular-nums;caret-color:var(--tc)}
+.row input::placeholder{color:var(--line)}
+.row input:focus{outline:none;border:2px solid var(--tc);background:var(--surface)}
+.row input.bad{border-color:var(--neg);color:var(--neg)}
+.diff{font-family:var(--mono);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:1.05rem;white-space:nowrap;color:var(--tx)}
+.diff.neg{color:var(--neg)} .diff.empty{color:var(--muted);font-weight:500}
+.del{border:0;background:none;color:var(--muted);width:30px;height:40px;border-radius:9px;cursor:pointer;display:grid;place-items:center;padding:0}
+.del svg{width:16px;height:16px}
+.del:hover{color:var(--neg)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.btn{font:600 .95rem var(--body);padding:0 16px;border-radius:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--tc);border-color:var(--tc);color:#fff}
+.btn.primary:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%}
+.btn.ghost{background:none;color:var(--muted)}
+.btn.danger{color:var(--neg);border-color:var(--neg);background:none;min-height:40px}
+.btn.small{min-height:40px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.92rem}
+.confirm span{flex:1 1 140px}
+.warn{font-size:.86rem;color:var(--neg);margin:10px 0 0}
+.tips{margin-top:18px;display:grid;gap:6px;font-size:.86rem;color:var(--muted)}
+.tips p{margin:0}
+.tips kbd{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--fg)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-weight:600;font-size:.92rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* Calcolatrice */
+.calc{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-block:12px}
+.calc .in{width:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.screen{flex:1 1 auto;min-height:96px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px;overflow:hidden;box-shadow:var(--shadow)}
+.hist{width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:2px;overflow:hidden;min-height:0;flex:1 1 auto;justify-content:flex-end}
+.hist button{border:0;background:none;color:var(--muted);font:500 .86rem var(--mono);padding:2px 0;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expr{font-family:var(--mono);font-size:1.25rem;color:var(--muted);max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.res{font-family:var(--mono);font-weight:700;font-size:2.6rem;line-height:1.05;max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.expr::-webkit-scrollbar,.res::-webkit-scrollbar{display:none}
+.res.err{color:var(--neg);font-size:1.4rem}
+.keys{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{height:clamp(50px,8dvh,66px);border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 1.45rem var(--mono);cursor:pointer;
+  box-shadow:var(--shadow);display:grid;place-items:center;user-select:none;touch-action:manipulation}
+.key svg{width:24px;height:24px}
+.key.op{background:var(--tt);color:var(--tx);border-color:transparent}
+.key.fn{color:var(--muted);font-size:1.15rem}
+.key.eq{background:var(--tc);color:#fff;border-color:var(--tc)}
+.key:active{transform:scale(.97)}
+
+/* Statistiche */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{min-height:40px;border:0;border-radius:10px;background:none;font-weight:600;font-size:.88rem;color:var(--muted);cursor:pointer;padding:0 4px}
+.seg button[aria-pressed="true"]{background:var(--tc);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.86rem;cursor:pointer;color:var(--fg)}
+.chips button[aria-pressed="true"]{background:var(--tt);border-color:var(--tx);color:var(--tx)}
+.per{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.per .pl{font-weight:700;font-size:.98rem;text-align:center;flex:1 1 auto}
+.per button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--fg)}
+.per button:disabled{opacity:.35}
+.per svg{width:20px;height:20px}
+.sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.sum{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.sum .k{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sum .k i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sum .v{font-family:var(--mono);font-size:1.4rem;font-weight:700}
+.sum .s{font-size:.8rem;color:var(--muted)}
+.chart{margin-top:12px;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:12px 10px 8px;box-shadow:var(--shadow)}
+.chart svg{display:block;width:100%;height:auto}
+.chart .cap{font-size:.8rem;color:var(--muted);padding:0 4px 6px}
+.ses-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ses{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+.ses .d{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.ses .d b{font-weight:600;font-size:.95rem}
+.ses .d span{font-size:.82rem;color:var(--muted)}
+.badge{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.ses .h{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.ses .x{border:0;background:none;color:var(--muted);min-width:34px;height:36px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.82rem}
+.ses .x svg{width:14px;height:14px}
+.ses .x.arm{color:#fff;background:var(--neg);padding:0 10px}
+.empty{color:var(--muted);font-size:.92rem;padding:14px 4px}
+.netbox{margin-top:16px;background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.netbox h3{margin:0;font-family:var(--logo);font-size:1rem;font-weight:600}
+.netbox p{margin:0;font-size:.86rem;color:var(--muted)}
+.netin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.netin input{height:52px;width:100%;min-width:0;font:600 1.3rem var(--mono);text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--fg);caret-color:var(--tc)}
+.netin input:focus{outline:none;border:2px solid var(--tc);background:var(--surface)}
+.netres{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;background:var(--tt);border-radius:14px;padding:12px 14px;font-variant-numeric:tabular-nums}
+.netres span{color:var(--muted);font-size:.88rem}
+.netres b{font-family:var(--mono);text-align:right;font-weight:600}
+.netres .net{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;color:var(--fg);font-weight:700;font-size:.95rem}
+.netres .net+b{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-size:1.6rem;font-weight:700;color:var(--tx)}
+.pcs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+.pc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc span{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.pc .h{font-family:var(--mono);font-weight:700}
+.regsafe{display:flex;gap:10px;align-items:flex-start;background:var(--t-calc);color:var(--fg);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.regsafe svg{width:20px;height:20px;flex:none;color:var(--x-calc)}
+.sesfield input{height:50px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 12px;font-size:1rem;color:var(--fg);width:100%}
+
+/* Impostazioni */
+.panel{background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.panel h3{margin:0;font-family:var(--logo);font-size:1.02rem;font-weight:600}
+.panel p{margin:0;font-size:.88rem;color:var(--muted)}
+.welcome{background:var(--c-ta);color:#fff;border:0}
+.welcome p{color:rgba(255,255,255,.85)}
+.welcome .btn{background:#fff;color:var(--c-ta);border-color:#fff}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:var(--sunk)}
+.opt input{width:20px;height:20px;accent-color:var(--c-ta);flex:none;margin:0}
+.opt .t{flex:1 1 auto;display:flex;flex-direction:column}
+.opt .t b{font-weight:600}
+.opt .t span{font-size:.82rem;color:var(--muted)}
+.opt:has(input:checked){border-color:var(--c-ta);background:var(--t-ta)}
+.flag{width:26px;height:18px;border-radius:3px;display:block;box-shadow:0 0 0 1px var(--line);flex:none}
+.lang2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.field select,.field input{height:50px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 12px;font-size:1rem;font-weight:500;color:var(--fg);width:100%;min-width:0}
+.mail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mail code{font-family:var(--mono);font-size:.9rem;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:6px 8px;user-select:all}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ver{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
+
+/* Barra in basso */
+.tabs{flex:none;background:var(--surface);border-top:1px solid var(--line);padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.tab{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 1px;border-radius:14px;
+  font:600 .7rem var(--body);cursor:pointer;min-height:54px;white-space:nowrap;overflow:hidden}
+.tab svg{width:24px;height:24px}
+.tab[aria-selected="true"]{background:var(--tt);color:var(--tx);font-weight:700}
+body.typing .tabs{display:none}
+
+/* Fogli in sovrimpressione */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(10,15,22,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;
+  padding:20px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.sheet h2{margin:0;font-family:var(--logo);font-size:1.25rem}
+.sheet p{margin:0;color:var(--muted);font-size:.94rem}
+.sheet ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.types{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.types label{min-height:50px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;font-weight:600;cursor:pointer;background:var(--sunk);text-align:center;padding:4px}
+.types input{position:absolute;opacity:0;pointer-events:none}
+.types label:has(input:checked){border:2px solid var(--x-stats);background:var(--t-stats);color:var(--x-stats)}
+.dur{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.dur input{width:80px;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);text-align:center;font:600 1.3rem var(--mono);color:var(--fg)}
+.chk{display:flex;align-items:center;gap:10px;font-size:.92rem}
+.chk input{width:20px;height:20px;accent-color:var(--c-stats)}
+.btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.sheet .btn.primary{background:var(--c-stats);border-color:var(--c-stats)}
+.guide{min-height:60%}
+.guide .gi{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.guide .gi svg{width:30px;height:30px}
+.guide .gb{display:grid;gap:10px;font-size:.98rem;line-height:1.5}
+.guide .gb p{color:var(--fg)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+.dots i.on{background:var(--c-ta);width:22px}
+.guide .btns{margin-top:auto}
+
+@media (prefers-reduced-motion:reduce){.big.pulse{animation:none}.key:active,.card-tool:active{transform:none}}
+@media (max-width:370px){
+  .c5{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 52px 26px;gap:6px}
+  .c4{grid-template-columns:18px minmax(0,1.4fr) minmax(0,1fr) 26px;gap:6px}
+  .row input{font-size:1.1rem;height:48px}.diff{font-size:.95rem}.big{font-size:2.5rem}.tab{font-size:.64rem}
+  .card-tool .vv{font-size:1.1rem}.brand small{display:none}}
+</style>
+</head>
+<body data-tool="home">
+
+<!-- Home -->
+<section class="view home" data-view="home">
+  <header class="home-top gut"><div class="in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fbfd"/><stop offset="1" stop-color="#c9d7e3"/></linearGradient>
+          <radialGradient id="lg-dial" cx="0.4" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e2eb"/></radialGradient>
+          <linearGradient id="lg-ndl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8db3d4"/><stop offset="1" stop-color="#2d5d8a"/></linearGradient>
+        </defs>
+        <rect x="8" y="8" width="184" height="184" rx="48" fill="url(#lg-bg)"/>
+        <circle cx="100" cy="112" r="64" fill="url(#lg-dial)" stroke="#b6c7d6" stroke-width="2"/>
+        <g stroke="#6886a0" stroke-linecap="round" stroke-width="5">
+          <line x1="100" y1="54" x2="100" y2="66" transform="rotate(-60 100 112)"/><line x1="100" y1="54" x2="100" y2="66" transform="rotate(-30 100 112)"/>
+          <line x1="100" y1="54" x2="100" y2="66"/><line x1="100" y1="54" x2="100" y2="66" transform="rotate(30 100 112)"/>
+          <line x1="100" y1="54" x2="100" y2="66" transform="rotate(60 100 112)"/>
+        </g>
+        <path d="M100 62 C107 88 108 106 100 124 C92 106 93 88 100 62Z" fill="url(#lg-ndl)" transform="rotate(32 100 112)"/>
+        <circle cx="100" cy="112" r="8" fill="#f6f9fb" stroke="#8aa3b8" stroke-width="3"/>
+      </svg>
+      <div><h1>Auditor <span>Tools</span></h1><small data-t="tag"></small></div>
+    </div>
+    <button class="icon-btn" type="button" data-go="settings" data-al="settings"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+  </div></header>
+  <main class="scroll gut"><div class="in wrap" style="padding-top:12px">
+    <h2 data-t="homeTitle"></h2>
+    <p class="lead" data-t="homeSub"></p>
+    <div class="cards" id="homeTools"></div>
+    <div class="sec-label" data-t="statsName"></div>
+    <div class="cards" id="homeStats"></div>
+    <div class="install-card" id="installCard" hidden>
+      <svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="color:var(--c-ta)"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-t="installTitle"></span>
+      <button class="btn primary small" type="button" id="installBtn" data-t="install" style="background:var(--c-ta);border-color:var(--c-ta)"></button>
+    </div>
+  </div></main>
+</section>
+
+<!-- 1. Body Motion -->
+<section class="view" data-view="ta" hidden>
+  <div class="band gut" data-band="ta"></div>
+  <main class="scroll gut"><div class="in wrap">
+    <p class="sub" data-t="taSub"></p>
+    <div class="head c5"><span>#</span><span data-t="taIni"></span><span data-t="taFin"></span><span class="r" data-t="diff"></span><span></span></div>
+    <div class="rows" id="ta-rows"></div>
+    <div class="netbox">
+      <h3 data-t="netT"></h3><p data-t="netSub"></p>
+      <div class="netin">
+        <label class="field"><span data-t="taSes"></span><input id="taSes" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label>
+        <button class="btn primary" type="button" id="taSubBtn" data-t="subtract"></button>
+      </div>
+      <div class="netres" id="taNet" hidden></div>
+    </div>
+    <div class="actions" data-reset="ta"></div>
+    <p class="warn" id="ta-warn" data-t="taWarn" hidden></p>
+    <div class="tips" data-tips="taTips"></div>
+  </div></main>
+</section>
+
+<!-- 2. Calcolatrice -->
+<section class="view" data-view="calc" hidden>
+  <div class="band gut" data-band="calc" data-nototal="1"></div>
+  <div class="calc gut"><div class="in">
+    <div class="screen"><div class="hist" id="c-hist"></div><div class="expr" id="c-expr" aria-live="polite"></div><div class="res" id="c-res">0</div></div>
+    <div class="keys" id="c-keys"></div>
+  </div></div>
+</section>
+
+<!-- 3. Somma tempi -->
+<section class="view" data-view="dur" hidden>
+  <div class="band gut" data-band="dur"></div>
+  <main class="scroll gut"><div class="in wrap">
+    <p class="sub" data-t="durSub"></p>
+    <div class="head c4"><span>#</span><span data-t="durIn"></span><span class="r" data-t="durOut"></span><span></span></div>
+    <div class="rows" id="dur-rows"></div>
+    <div class="actions" data-reset="dur"></div>
+    <div class="tips" data-tips="durTips"></div>
+  </div></main>
+</section>
+
+<!-- 4. Intervalli -->
+<section class="view" data-view="int" hidden>
+  <div class="band gut" data-band="int"></div>
+  <main class="scroll gut"><div class="in wrap">
+    <p class="sub" data-t="intSub"></p>
+    <div class="head c5"><span>#</span><span data-t="intFrom"></span><span data-t="intTo"></span><span class="r" data-t="intDur"></span><span></span></div>
+    <div class="rows" id="int-rows"></div>
+    <p class="warn" id="int-warn" data-t="intWarn" hidden></p>
+    <div class="actions"><button class="btn primary wide" type="button" id="saveFromInt"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="saveSession"></span></button></div>
+    <div class="actions" data-reset="int"></div>
+    <div class="tips" data-tips="intTips"></div>
+  </div></main>
+</section>
+
+<!-- 5. Statistiche -->
+<section class="view" data-view="stats" hidden>
+  <div class="band gut" data-band="stats"></div>
+  <main class="scroll gut"><div class="in wrap">
+    <div class="seg" id="st-period" role="group"></div>
+    <div class="chips" id="st-chips"></div>
+    <div class="per"><button type="button" id="st-prev"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="pl" id="st-label"></div>
+      <button type="button" id="st-next"><svg viewBox="0 0 20 20" fill="none"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="sums" id="st-sums"></div>
+    <div class="chart"><div class="cap" id="st-cap"></div><div id="st-chart"></div></div>
+    <div id="pcBlock"><div class="sec-label" data-t="byPC"></div><div class="pcs" id="st-pc"></div></div>
+    <div class="actions"><button class="btn primary wide" type="button" id="addSession"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-t="addSession"></span></button></div>
+    <div class="sec-label" data-t="sessions"></div>
+    <div class="ses-list" id="st-list"></div>
+  </div></main>
+</section>
+
+<!-- 6. Impostazioni -->
+<section class="view" data-view="settings" hidden>
+  <div class="band gut" data-band="settings" data-nototal="1"></div>
+  <main class="scroll gut"><div class="in wrap">
+    <div class="panel welcome" id="welcome" hidden>
+      <h3 data-t="welT"></h3><p data-t="welB"></p>
+      <button class="btn wide" type="button" id="welDone" data-t="welDone"></button>
+    </div>
+    <div class="panel"><h3 data-t="setLang"></h3><div class="opts lang2" id="setLang"></div></div>
+    <div class="panel"><h3 data-t="setWeek"></h3>
+      <div class="fields">
+        <label class="field"><span data-t="setWeekDay"></span><select id="wkDay"></select></label>
+        <label class="field"><span data-t="setWeekTime"></span><input type="time" id="wkTime" step="60"></label>
+      </div>
+      <p id="wkHint"></p>
+    </div>
+    <div class="panel"><h3 data-t="setRoles"></h3><p data-t="setRolesHint"></p><div class="opts" id="setRoles"></div><p class="warn" id="roleWarn" data-t="roleNeed" hidden></p></div>
+    <div class="panel" id="combPanel"><h3 data-t="setStats"></h3>
+      <label class="opt"><input type="checkbox" id="setComb"><span class="t"><b data-t="setComb"></b><span data-t="setCombHint"></span></span></label>
+    </div>
+    <div class="panel"><h3 data-t="setHelp"></h3>
+      <button class="btn wide" type="button" id="openGuide"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 8a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5M10 14h0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span data-t="openGuide"></span></button>
+      <a class="btn wide" id="mailBtn" href="#"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 5.5l7 5 7-5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-t="writeSupport"></span></a>
+      <div class="mail"><code id="mailAddr"></code><button class="btn small" type="button" id="copyMail" data-t="copy"></button></div>
+    </div>
+    <div class="panel share"><h3 data-t="shareT"></h3><p data-t="shareB"></p>
+      <button class="btn primary wide" type="button" id="shareBtn" style="background:var(--c-ta);border-color:var(--c-ta)"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3" stroke="currentColor" stroke-width="1.7"/><circle cx="5" cy="10" r="2.3" stroke="currentColor" stroke-width="1.7"/><circle cx="15" cy="15.5" r="2.3" stroke="currentColor" stroke-width="1.7"/><path d="M7 9l6-3.4M7 11l6 3.4" stroke="currentColor" stroke-width="1.7"/></svg><span data-t="shareBtn"></span></button>
+      <div class="mail"><code id="shareUrl"></code><button class="btn small" type="button" id="copyShare" data-t="copy"></button></div>
+    </div>
+    <div class="panel"><h3 data-t="setDonate"></h3><p data-t="donateBody"></p><div class="row2" data-donate></div></div>
+    <div class="panel"><h3 data-t="setData"></h3><p data-t="dataBody"></p>
+      <button class="btn danger" type="button" id="delAll" data-t="delAll"></button>
+      <div class="confirm" id="delAllConf" hidden><span data-t="delAllConfirm"></span><button class="btn danger" type="button" id="delAllYes" data-t="yesDel"></button><button class="btn small" type="button" id="delAllNo" data-t="cancel"></button></div>
+    </div>
+    <p class="ver" id="regInfo"></p>
+    <p class="ver">Auditor Tools · v3</p>
+  </div></main>
+</section>
+
+<nav class="tabs gut" aria-label="Strumenti" id="tabbar" hidden><div class="in" role="tablist" id="tabs"></div></nav>
+
+<!-- Salva seduta -->
+<div class="sheet-bg" id="sesSheet" hidden>
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
+    <h2 id="ses-h" data-t="sesTitle"></h2>
+    <div><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
+    <label class="field sesfield" id="pcWrap"><span data-t="pcLabel"></span><input id="sesPC" list="pcList" autocomplete="off" maxlength="60"></label>
+    <datalist id="pcList"></datalist>
+    <div class="fields">
+      <label class="field"><span data-t="sesDate"></span><input type="date" id="sesDate" required></label>
+      <label class="field"><span data-t="sesTime"></span><input type="time" id="sesTime" required></label>
+    </div>
+    <div><div class="field" style="margin-bottom:6px"><span data-t="sesDur"></span></div>
+      <div class="dur"><input id="sesH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="sesM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div></div>
+    <label class="chk" id="sesClearWrap"><input type="checkbox" id="sesClear" checked><span data-t="sesClear"></span></label>
+    <p class="warn" id="sesErr" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="sesCancel" data-t="cancel"></button><button class="btn primary" type="submit" data-t="sesSave"></button></div>
+  </form>
+</div>
+
+<!-- Guida -->
+<div class="sheet-bg" id="guideSheet" hidden>
+  <div class="sheet guide" role="dialog" aria-modal="true" aria-labelledby="g-h">
+    <div class="gi" id="g-icon"></div>
+    <h2 id="g-h"></h2>
+    <div class="gb" id="g-body"></div>
+    <div class="dots" id="g-dots"></div>
+    <div class="btns"><button class="btn" type="button" id="g-prev"></button><button class="btn primary" type="button" id="g-next" style="background:var(--c-ta);border-color:var(--c-ta)"></button></div>
+  </div>
+</div>
+
+<!-- Installazione iPhone / altri -->
+<div class="sheet-bg" id="insSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ins-h">
+    <h2 id="ins-h" data-t="insTitle"></h2><ol id="insSteps"></ol><p data-t="insNote"></p>
+    <button class="btn primary" type="button" id="insOk" data-t="insOk" style="background:var(--c-ta);border-color:var(--c-ta)"></button>
+  </div>
+</div>
+
+<!-- Registrazione -->
+<div class="sheet-bg" id="regSheet" hidden>
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="reg-h" id="regForm" novalidate>
+    <h2 id="reg-h" data-t="regT"></h2>
+    <p data-t="regB"></p>
+    <div class="regsafe"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V4.7l6-2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 10l2 2 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="regSafe"></span></div>
+    <div class="fields">
+      <label class="field sesfield"><span data-t="regFirst"></span><input id="regFirst" autocomplete="given-name" required maxlength="60"></label>
+      <label class="field sesfield"><span data-t="regLast"></span><input id="regLast" autocomplete="family-name" required maxlength="60"></label>
+    </div>
+    <label class="field sesfield"><span data-t="regEmail"></span><input id="regEmail" type="email" inputmode="email" autocomplete="email" required maxlength="120"></label>
+    <label class="chk" style="align-items:flex-start"><input type="checkbox" id="regOk" style="margin-top:2px"><span id="regConsent"></span></label>
+    <p class="warn" id="regErr" hidden></p>
+    <button class="btn primary wide" type="submit" id="regBtn" data-t="regBtn"></button>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="reg.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

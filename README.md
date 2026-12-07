@@ -10,6 +10,8 @@ Sito statico di **Abbi Cura di Te Stesso**, pubblicato con Cloudflare Pages.
 | `/privacy/` | Privacy policy |
 | `/pensa-meno/` | Landing "Pensa meno. Vivi di più." → reindirizza a `/pensa-meno/v1/` mantenendo i parametri |
 | `/pensa-meno/v1/`, `/v2/`, `/v3/` | Tre versioni della landing (palette corallo, salvia, prugna) |
+| `/auditor-tools/` | Pagina di Auditor Tools con modulo di registrazione (Brevo, doppio opt-in) |
+| `/auditor-tools/app/` | L'app Auditor Tools, installabile (PWA). Sedute e statistiche restano solo nel dispositivo |
 | `/pensa-meno/img/` | Immagini della landing (creatività, copertina, screenshot dei commenti) |
 | `_redirects` | Reindirizzi dei vecchi percorsi |
 
