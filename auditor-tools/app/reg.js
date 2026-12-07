@@ -1,20 +1,30 @@
 /* Registrazione di Auditor Tools: invia solo nome, cognome ed email al modulo Brevo.
-   Le sedute e le statistiche NON vengono mai inviate: restano nel dispositivo. */
+   Le sedute e le statistiche NON vengono mai inviate: restano nel dispositivo.
+   Finché il modulo Brevo non è collegato (action vuota), la registrazione resta in attesa
+   solo su questo dispositivo e parte da sola alla prima apertura dopo il collegamento. */
 window.AT_REG={
-  // Modulo Brevo "Auditor Tools – registrazione" (doppio opt-in)
+  // Link del modulo Brevo "Auditor Tools – registrazioni" (doppio opt-in): da inserire
   action:"",
   fields:{first:"NOME",last:"COGNOME",email:"EMAIL"},
   key:"at-reg",
   isDone(){try{return !!JSON.parse(localStorage.getItem(this.key));}catch(e){return false;}},
   info(){try{return JSON.parse(localStorage.getItem(this.key));}catch(e){return null;}},
-  async send(first,last,email,lang){
+  save(o){try{localStorage.setItem(this.key,JSON.stringify(o));}catch(e){}},
+  async post(first,last,email,lang){
     const fd=new FormData();
     fd.append(this.fields.first,first);fd.append(this.fields.last,last);fd.append(this.fields.email,email);
     fd.append("email_address_check","");fd.append("locale",lang==="it"?"it":"en");
-    if(this.action){
-      const url=this.action+(this.action.indexOf("?")<0?"?":"&")+"isAjax=1";
-      await fetch(url,{method:"POST",body:fd,mode:"no-cors"});
-    }
-    try{localStorage.setItem(this.key,JSON.stringify({at:Date.now(),first,last}));}catch(e){}
+    const url=this.action+(this.action.indexOf("?")<0?"?":"&")+"isAjax=1";
+    await fetch(url,{method:"POST",body:fd,mode:"no-cors"});
+  },
+  async send(first,last,email,lang){
+    if(this.action){await this.post(first,last,email,lang);this.save({at:Date.now(),first,last});}
+    else this.save({at:Date.now(),first,last,pending:{email,lang}});
+  },
+  // Invia una registrazione rimasta in attesa, se ora il modulo è collegato
+  async flush(){
+    const i=this.info();
+    if(!i||!i.pending||!this.action)return;
+    try{await this.post(i.first,i.last,i.pending.email,i.pending.lang);this.save({at:i.at,first:i.first,last:i.last});}catch(e){}
   }
 };

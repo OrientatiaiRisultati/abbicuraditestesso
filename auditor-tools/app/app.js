@@ -594,3 +594,4 @@ fitViewport();
 if(!S.onboarded)go("settings");
 else if(Date.now()-(S.guideAt||0)>GUIDE_EVERY)openGuide();
 else if(!AT_REG.isDone())openReg();
+AT_REG.flush();
