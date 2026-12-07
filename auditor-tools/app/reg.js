@@ -3,8 +3,8 @@
    Finché il modulo Brevo non è collegato (action vuota), la registrazione resta in attesa
    solo su questo dispositivo e parte da sola alla prima apertura dopo il collegamento. */
 window.AT_REG={
-  // Link del modulo Brevo "Auditor Tools – registrazioni" (doppio opt-in): da inserire
-  action:"",
+  // Modulo Brevo "Auditor Tools – registrazioni" (lista #4, doppio opt-in)
+  action:"https://304efd88.sibforms.com/serve/MUIFABsPfpf6-c9l9WqXLknDrPHgyBIFk4kWuqfrZB3LlEZH3uwywJw-qpf8YbKJW5NeFCHFHOvpHDKXIssx5fHY2fMALSn94HS9DaXMTCErhzSFD5ZZ8eXgdYXtI5bP3QxTkWiJ5JXk9NoJeJQ7uNqJpq6LVTXt_Zw2Iraj3GQNEgN6VIFZlzTGdJBWl4gOIq9qBf_fureW5T_mqw==",
   fields:{first:"NOME",last:"COGNOME",email:"EMAIL"},
   key:"at-reg",
   isDone(){try{return !!JSON.parse(localStorage.getItem(this.key));}catch(e){return false;}},
@@ -13,7 +13,7 @@ window.AT_REG={
   async post(first,last,email,lang){
     const fd=new FormData();
     fd.append(this.fields.first,first);fd.append(this.fields.last,last);fd.append(this.fields.email,email);
-    fd.append("email_address_check","");fd.append("locale",lang==="it"?"it":"en");
+    fd.append("email_address_check","");fd.append("locale",lang==="it"?"it":"en");fd.append("html_type","simple");
     const url=this.action+(this.action.indexOf("?")<0?"?":"&")+"isAjax=1";
     await fetch(url,{method:"POST",body:fd,mode:"no-cors"});
   },
