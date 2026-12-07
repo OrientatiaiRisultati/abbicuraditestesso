@@ -21,10 +21,13 @@ window.AT_REG={
     if(this.action){await this.post(first,last,email,lang);this.save({at:Date.now(),first,last});}
     else this.save({at:Date.now(),first,last,pending:{email,lang}});
   },
+  // L'utente ha cliccato il link di conferma nell'email (redirect Brevo a ?confermato=1)
+  confirm(){const i=this.info()||{at:Date.now()};i.confirmed=true;this.save(i);},
+  isConfirmed(){const i=this.info();return !!(i&&i.confirmed);},
   // Invia una registrazione rimasta in attesa, se ora il modulo è collegato
   async flush(){
     const i=this.info();
     if(!i||!i.pending||!this.action)return;
-    try{await this.post(i.first,i.last,i.pending.email,i.pending.lang);this.save({at:i.at,first:i.first,last:i.last});}catch(e){}
+    try{await this.post(i.first,i.last,i.pending.email,i.pending.lang);this.save({at:i.at,first:i.first,last:i.last,confirmed:i.confirmed});}catch(e){}
   }
 };

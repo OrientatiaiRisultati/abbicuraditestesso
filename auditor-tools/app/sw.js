@@ -1,5 +1,5 @@
 // Body Motion: funziona anche offline. Mostra subito la copia salvata e la aggiorna in background.
-const CACHE="auditortools-ac-v3";
+const CACHE="auditortools-ac-v4";
 const FILES=["./","./index.html","./i18n.js","./app.js","./reg.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon-32.png",
  "./fonts/figtree-latin-400-normal.woff2","./fonts/figtree-latin-500-normal.woff2","./fonts/figtree-latin-600-normal.woff2","./fonts/figtree-latin-700-normal.woff2",
  "./fonts/sora-latin-600-normal.woff2","./fonts/sora-latin-700-normal.woff2","./fonts/jetbrains-mono-latin-500-normal.woff2","./fonts/jetbrains-mono-latin-700-normal.woff2"];

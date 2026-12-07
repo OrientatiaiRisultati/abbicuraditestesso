@@ -91,6 +91,9 @@ label.f input:focus{outline:none;border:2px solid var(--ta);background:#fff}
 .done .ic{width:60px;height:60px;border-radius:50%;background:var(--ok);color:var(--calc);display:grid;place-items:center}
 .done .ic svg{width:30px;height:30px}
 .done h2{margin:0}
+.done .ic.mail{background:var(--soft);color:var(--ta)}
+.done .hint{font-size:.88rem}
+.link{background:none;border:0;padding:4px;color:var(--ta);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .done p{margin:0;color:var(--muted);max-width:44ch}
 .howto{margin:6px 0 0;padding:14px 18px 14px 34px;background:var(--soft);border-radius:14px;text-align:left;color:var(--fg);font-size:.95rem;display:grid;gap:6px}
 footer{background:#1c1f24;color:#e8ecf1;padding-block:28px}
@@ -148,12 +151,20 @@ footer a{color:#e8ecf1}
         <button class="cta" type="submit" id="btn" data-t="btn" style="width:100%"></button>
       </form>
     </div>
+    <div class="done" id="check" hidden>
+      <div class="ic mail"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6l6.5 5 6.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2 id="checkT"></h2>
+      <p id="checkB"></p>
+      <p class="hint" data-t="spam"></p>
+      <button type="button" class="link" id="again" data-t="again"></button>
+    </div>
     <div class="done" id="done" hidden>
       <div class="ic"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h2 id="doneT"></h2>
       <p id="doneB"></p>
       <a class="cta" href="app/" data-t="open"></a>
       <ol class="howto" id="steps"></ol>
+      <p class="hint" data-t="inApp"></p>
     </div>
   </div>
 </div></section>
@@ -184,7 +195,7 @@ const L={
   regT:"Registrati e scarica",regB:"Lasciaci nome, cognome ed email: ti scriveremo solo per aggiornamenti e novità di Auditor Tools.",
   first:"Nome",last:"Cognome",email:"Email",consent:`Ho letto la <a href="${PRIV}" target="_blank" rel="noopener">privacy policy</a> e acconsento all'uso di nome, cognome ed email per registrare la mia copia e ricevere comunicazioni su Auditor Tools.`,
   btn:"Registrati e scarica",sending:"Invio in corso…",need:"Compila nome, cognome ed email.",badEmail:"Controlla l'indirizzo email.",needOk:"Per continuare serve il consenso.",fail:"Non è stato possibile inviare la registrazione. Riprova tra poco.",
-  doneT:n=>`Grazie, ${n}!`,doneB:"Ti abbiamo inviato un'email: aprila e conferma la registrazione. Intanto puoi aprire l'app.",backT:"Bentornato!",backB:"Hai già registrato la tua copia. Apri l'app e mettila sulla schermata Home.",
+  checkT:"Controlla la tua email",checkB:e=>`Ti abbiamo scritto${e?` a ${e}`:""}. Apri l'email e clicca sul link di conferma: subito dopo potrai scaricare l'app.`,spam:"Non la trovi? Guarda nello spam o nella cartella Promozioni.",again:"Ho sbagliato email, registrami di nuovo",confT:"Email confermata!",confB:n=>`Grazie${n?`, ${n}`:""}. Ora puoi aprire Auditor Tools e metterla sulla schermata Home.`,backT:"Bentornato!",backB:"La tua copia è registrata. Apri l'app e mettila sulla schermata Home.",inApp:"Se questa pagina si è aperta dentro l'app della posta, aprila in Chrome o Safari per poter installare l'app.",
   open:"Apri Auditor Tools",steps:["Tocca «Apri Auditor Tools».","Nella schermata iniziale dell'app tocca «Installa».","Su iPhone: pulsante Condividi di Safari, poi «Aggiungi alla schermata Home»."],
   by:"Auditor Tools · un progetto di Abbi Cura di Te Stesso",altHome:"La schermata iniziale con i quattro strumenti e le statistiche",altTa:"Il Body Motion con il calcolo del TA netto",altStats:"Le statistiche della settimana con i totali per PC"},
  en:{badge:"Free · for auditors",h1:"Your session maths, <span>in your pocket.</span>",lead:"Body Motion and net TA, times, intervals and statistics of your auditing hours. On your phone, even offline.",howT:"How to start",how:[["Register", "Name and email. You get an email to confirm."], ["Install it", "Open the app and tap “Install”: it appears among your phone's apps."], ["Use it in session", "Choose language, week start and who you audit. Done."]],
@@ -195,7 +206,7 @@ const L={
   regT:"Register and download",regB:"Leave your first name, last name and email: we will only write to you about updates and news about Auditor Tools.",
   first:"First name",last:"Last name",email:"Email",consent:`I have read the <a href="${PRIV}" target="_blank" rel="noopener">privacy policy</a> and agree to the use of my name and email to register my copy and receive messages about Auditor Tools.`,
   btn:"Register and download",sending:"Sending…",need:"Fill in first name, last name and email.",badEmail:"Check the email address.",needOk:"Your consent is needed to continue.",fail:"The registration could not be sent. Please try again shortly.",
-  doneT:n=>`Thank you, ${n}!`,doneB:"We sent you an email: open it and confirm your registration. Meanwhile you can open the app.",backT:"Welcome back!",backB:"You have already registered your copy. Open the app and add it to your Home screen.",
+  checkT:"Check your email",checkB:e=>`We wrote to you${e?` at ${e}`:""}. Open the email and click the confirmation link: right after that you can download the app.`,spam:"Can't find it? Look in your spam or Promotions folder.",again:"Wrong email, register again",confT:"Email confirmed!",confB:n=>`Thank you${n?`, ${n}`:""}. Now you can open Auditor Tools and add it to your Home screen.`,backT:"Welcome back!",backB:"Your copy is registered. Open the app and add it to your Home screen.",inApp:"If this page opened inside your mail app, open it in Chrome or Safari to install the app.",
   open:"Open Auditor Tools",steps:["Tap “Open Auditor Tools”.","On the app's home screen tap “Install”.","On iPhone: Safari's Share button, then “Add to Home Screen”."],
   by:"Auditor Tools · a project by Abbi Cura di Te Stesso",altHome:"The home screen with the four tools and statistics",altTa:"Body Motion with the net TA calculation",altStats:"Weekly statistics with totals per PC"},
  es:{badge:"Gratuita · para auditores",h1:"Los cálculos de la sesión, <span>en el bolsillo.</span>",lead:"Body Motion y TA neto, tiempos, intervalos y las estadísticas de tus horas de auditación. En el teléfono, también sin internet.",howT:"Cómo empezar",how:[["Regístrate", "Nombre, apellido y email. Te llega un email para confirmar."], ["Instálala", "Abre la app y toca «Instalar»: aparece entre las apps del teléfono."], ["Úsala en sesión", "Elige idioma, inicio de la semana y a quién auditas. Listo."]],
@@ -206,7 +217,7 @@ const L={
   regT:"Regístrate y descarga",regB:"Déjanos nombre, apellido y email: solo te escribiremos sobre actualizaciones y novedades de Auditor Tools.",
   first:"Nombre",last:"Apellido",email:"Email",consent:`He leído la <a href="${PRIV}" target="_blank" rel="noopener">política de privacidad</a> y acepto el uso de mi nombre y email para registrar mi copia y recibir comunicaciones sobre Auditor Tools.`,
   btn:"Registrarme y descargar",sending:"Enviando…",need:"Completa nombre, apellido y email.",badEmail:"Revisa la dirección de email.",needOk:"Para continuar se necesita tu consentimiento.",fail:"No se pudo enviar el registro. Inténtalo de nuevo en un momento.",
-  doneT:n=>`¡Gracias, ${n}!`,doneB:"Te hemos enviado un email: ábrelo y confirma el registro. Mientras tanto puedes abrir la app.",backT:"¡Bienvenido de nuevo!",backB:"Ya registraste tu copia. Abre la app y ponla en la pantalla de inicio.",
+  checkT:"Revisa tu email",checkB:e=>`Te hemos escrito${e?` a ${e}`:""}. Abre el email y haz clic en el enlace de confirmación: justo después podrás descargar la app.`,spam:"¿No lo encuentras? Mira en spam o en la carpeta Promociones.",again:"Me equivoqué de email, registrarme de nuevo",confT:"¡Email confirmado!",confB:n=>`Gracias${n?`, ${n}`:""}. Ahora puedes abrir Auditor Tools y ponerla en la pantalla de inicio.`,backT:"¡Bienvenido de nuevo!",backB:"Tu copia está registrada. Abre la app y ponla en la pantalla de inicio.",inApp:"Si esta página se abrió dentro de la app de correo, ábrela en Chrome o Safari para poder instalar la app.",
   open:"Abrir Auditor Tools",steps:["Toca «Abrir Auditor Tools».","En la pantalla inicial de la app toca «Instalar».","En iPhone: botón Compartir de Safari, luego «Añadir a pantalla de inicio»."],
   by:"Auditor Tools · un proyecto de Abbi Cura di Te Stesso",altHome:"La pantalla inicial con las cuatro herramientas y las estadísticas",altTa:"Body Motion con el cálculo del TA neto",altStats:"Estadísticas de la semana con los totales por PC"},
  ru:{badge:"Бесплатно · для одиторов",h1:"Расчёты сессии <span>всегда под рукой.</span>",lead:"Body Motion и чистый ТА, время, интервалы и статистика ваших часов одитинга. В телефоне, даже без интернета.",howT:"Как начать",how:[["Зарегистрируйтесь", "Имя, фамилия и email. Придёт письмо для подтверждения."], ["Установите", "Откройте приложение и нажмите «Установить»: оно появится среди приложений."], ["Работайте в сессии", "Выберите язык, начало недели и кого одитируете. Готово."]],
@@ -217,7 +228,7 @@ const L={
   regT:"Регистрация и загрузка",regB:"Оставьте имя, фамилию и email: мы будем писать только об обновлениях и новостях Auditor Tools.",
   first:"Имя",last:"Фамилия",email:"Email",consent:`Я прочитал(а) <a href="${PRIV}" target="_blank" rel="noopener">политику конфиденциальности</a> и согласен(на) на использование имени и email для регистрации копии и получения сообщений об Auditor Tools.`,
   btn:"Зарегистрироваться и скачать",sending:"Отправка…",need:"Заполните имя, фамилию и email.",badEmail:"Проверьте адрес email.",needOk:"Для продолжения нужно ваше согласие.",fail:"Не удалось отправить регистрацию. Попробуйте чуть позже.",
-  doneT:n=>`Спасибо, ${n}!`,doneB:"Мы отправили вам письмо: откройте его и подтвердите регистрацию. А пока можно открыть приложение.",backT:"С возвращением!",backB:"Вы уже зарегистрировали копию. Откройте приложение и добавьте его на главный экран.",
+  checkT:"Проверьте почту",checkB:e=>`Мы отправили письмо${e?` на ${e}`:""}. Откройте его и нажмите ссылку подтверждения: сразу после этого можно будет скачать приложение.`,spam:"Не нашли? Посмотрите в папке «Спам» или «Промоакции».",again:"Ошиблись в email? Зарегистрироваться заново",confT:"Email подтверждён!",confB:n=>`Спасибо${n?`, ${n}`:""}. Теперь можно открыть Auditor Tools и добавить его на главный экран.`,backT:"С возвращением!",backB:"Ваша копия зарегистрирована. Откройте приложение и добавьте его на главный экран.",inApp:"Если страница открылась внутри почтового приложения, откройте её в Chrome или Safari, чтобы установить приложение.",
   open:"Открыть Auditor Tools",steps:["Нажмите «Открыть Auditor Tools».","На главном экране приложения нажмите «Установить».","На iPhone: кнопка «Поделиться» в Safari, затем «На экран „Домой“»."],
   by:"Auditor Tools · проект Abbi Cura di Te Stesso",altHome:"Главный экран с четырьмя инструментами и статистикой",altTa:"Body Motion с расчётом чистого ТА",altStats:"Статистика недели с итогами по преклирам"}
 };
@@ -237,14 +248,18 @@ function render(){
   $("how").innerHTML=t.how.map(([h,p],i)=>`<div class="step"><div class="num">${i+1}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join("");
   showDone();
 }
-function showDone(name){
-  const t=L[lang],info=AT_REG.info();
-  if(!info){$("done").hidden=true;$("regWrap").hidden=false;return;}
-  $("regWrap").hidden=true;$("done").hidden=false;
-  if(name||showDone.fresh){showDone.fresh=true;$("doneT").textContent=t.doneT(info.first||"");$("doneB").textContent=t.doneB;}
-  else{$("doneT").textContent=t.backT;$("doneB").textContent=t.backB;}
-  $("ctaTop").textContent=t.open;$("ctaTop").href="app/";
+let justSent="",justConfirmed=false;
+if(/[?&]confermato=1\b/.test(location.search)){AT_REG.confirm();justConfirmed=true;
+  try{history.replaceState(null,"",location.pathname+"#registrati");}catch(_){}}
+function showDone(){
+  const t=L[lang],info=AT_REG.info(),c=AT_REG.isConfirmed();
+  $("regWrap").hidden=!!info;$("check").hidden=!info||c;$("done").hidden=!c;
+  if(c){$("doneT").textContent=justConfirmed?t.confT:t.backT;$("doneB").textContent=justConfirmed?t.confB(info.first||""):t.backB;
+    $("ctaTop").textContent=t.open;$("ctaTop").href="app/";}
+  else{$("ctaTop").textContent=t.cta;$("ctaTop").href="#registrati";}
+  if(info&&!c){$("checkT").textContent=t.checkT;$("checkB").textContent=t.checkB(justSent);}
 }
+$("again").addEventListener("click",()=>{try{localStorage.removeItem(AT_REG.key);}catch(_){}justSent="";render();$("first").focus();});
 $("langs").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;lang=b.dataset.l;
   try{const s=JSON.parse(localStorage.getItem("at-settings")||"{}");s.lang=lang;localStorage.setItem("at-settings",JSON.stringify(s));}catch(_){}
   render();});
@@ -256,11 +271,12 @@ $("reg").addEventListener("submit",async e=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return bad(t.badEmail);
   if(!$("ok").checked)return bad(t.needOk);
   err.hidden=true;const btn=$("btn");btn.disabled=true;btn.textContent=t.sending;
-  try{await AT_REG.send(f,l,m,lang);showDone(f);$("done").scrollIntoView({block:"center",behavior:"smooth"});}
+  try{await AT_REG.send(f,l,m,lang);justSent=m;showDone();$("check").scrollIntoView({block:"center",behavior:"smooth"});}
   catch(_){bad(t.fail);}
   finally{btn.disabled=false;btn.textContent=t.btn;}
 });
 render();
+if(justConfirmed)$("done").scrollIntoView({block:"center"});
 AT_REG.flush();
 </script>
 </body>
