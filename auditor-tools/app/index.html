@@ -444,7 +444,6 @@ body.typing .tabs{display:none}
       <button class="btn danger" type="button" id="delAll" data-t="delAll"></button>
       <div class="confirm" id="delAllConf" hidden><span data-t="delAllConfirm"></span><button class="btn danger" type="button" id="delAllYes" data-t="yesDel"></button><button class="btn small" type="button" id="delAllNo" data-t="cancel"></button></div>
     </div>
-    <p class="ver" id="regInfo"></p>
     <p class="ver">Auditor Tools · v3</p>
   </div></main>
 </section>
@@ -490,22 +489,6 @@ body.typing .tabs{display:none}
 </div>
 
 <!-- Registrazione -->
-<div class="sheet-bg" id="regSheet" hidden>
-  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="reg-h" id="regForm" novalidate>
-    <h2 id="reg-h" data-t="regT"></h2>
-    <p data-t="regB"></p>
-    <div class="regsafe"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V4.7l6-2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 10l2 2 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="regSafe"></span></div>
-    <div class="fields">
-      <label class="field sesfield"><span data-t="regFirst"></span><input id="regFirst" autocomplete="given-name" required maxlength="60"></label>
-      <label class="field sesfield"><span data-t="regLast"></span><input id="regLast" autocomplete="family-name" required maxlength="60"></label>
-    </div>
-    <label class="field sesfield"><span data-t="regEmail"></span><input id="regEmail" type="email" inputmode="email" autocomplete="email" required maxlength="120"></label>
-    <label class="chk" style="align-items:flex-start"><input type="checkbox" id="regOk" style="margin-top:2px"><span id="regConsent"></span></label>
-    <p class="warn" id="regErr" hidden></p>
-    <button class="btn primary wide" type="submit" id="regBtn" data-t="regBtn"></button>
-    <button class="btn ghost wide" type="button" id="regAlready" data-t="regAlready" style="margin-top:6px"></button>
-  </form>
-</div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 

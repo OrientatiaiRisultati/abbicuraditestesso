@@ -444,7 +444,6 @@ function renderSettings(){
   $("mailBtn").href=mailHref();$("shareUrl").textContent=SITE_URL.replace("https://","");$("mailAddr").textContent=SUPPORT_EMAIL;
   document.querySelectorAll("[data-donate]").forEach(el=>el.innerHTML=donateHTML());
   $("delAll").hidden=false;$("delAllConf").hidden=true;
-  const ri=AT_REG.info();$("regInfo").textContent=ri&&ri.first?T().regInfo.replace("{n}",`${ri.first} ${ri.last||""}`.trim()):"";
 }
 $("setLang").addEventListener("change",e=>{if(e.target.name!=="lang")return;lang=S.lang=e.target.value;saveS();applyLang();});
 $("wkDay").addEventListener("change",e=>{S.weekDay=+e.target.value;saveS();renderSettings();statsBand();homeValues();});
@@ -474,34 +473,13 @@ $("shareBtn").addEventListener("click",async()=>{
 });
 $("copyShare").addEventListener("click",()=>copyText(SITE_URL,$("shareUrl"),T().linkCopied));
 
-/* ======================= Registrazione ======================= */
-function openReg(){
-  const t=T();$("regConsent").innerHTML=t.regConsentHTML;$("regErr").hidden=true;
-  $("regSheet").hidden=false;setTimeout(()=>$("regFirst").focus(),60);
-}
-$("regAlready").addEventListener("click",()=>{
-  // Chi si è già registrato (dal sito, da un altro dispositivo o prima di installare l'app): nessun dato viene inviato.
-  if(!AT_REG.isDone())AT_REG.save({at:Date.now(),already:true});
-  $("regSheet").hidden=true;toast(T().regAlreadyDone);renderSettings();
-});
-$("regForm").addEventListener("submit",async e=>{
-  e.preventDefault();const t=T(),err=$("regErr");
-  const f=$("regFirst").value.trim(),l=$("regLast").value.trim(),m=$("regEmail").value.trim();
-  const bad=msg=>{err.textContent=msg;err.hidden=false;};
-  if(!f||!l||!m)return bad(t.regNeed);
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return bad(t.regBadEmail);
-  if(!$("regOk").checked)return bad(t.regNeedOk);
-  const btn=$("regBtn");btn.disabled=true;btn.textContent=t.regSending;
-  try{await AT_REG.send(f,l,m,lang);$("regSheet").hidden=true;toast(t.regDone);renderSettings();}
-  catch(_){bad(t.regFail);}
-  finally{btn.disabled=false;btn.textContent=t.regBtn;}
-});
+/* Registrazione: si fa solo sul sito, prima di vedere il link dell'app. Qui non si chiede più. */
 
 /* ======================= Guida ======================= */
 let gi=0;
 const GICON=[["ta","ta"],["ta","ta"],["int","int"],["stats","stats"],["help","dur"]];
 function openGuide(){gi=0;drawGuide();$("guideSheet").hidden=false;setTimeout(()=>$("g-next").focus(),50);}
-function closeGuide(){$("guideSheet").hidden=true;S.guideAt=Date.now();saveS();if(!AT_REG.isDone())openReg();}
+function closeGuide(){$("guideSheet").hidden=true;S.guideAt=Date.now();saveS();}
 function drawGuide(){
   const t=T(),g=t.guide,[title,body]=g[gi];
   const [ic,col]=GICON[gi];
@@ -586,7 +564,6 @@ function applyLang(){
   document.querySelectorAll("[data-t]").forEach(el=>{const v=t[el.dataset.t];if(typeof v==="string")el.textContent=v;});
   document.querySelectorAll("[data-al]").forEach(el=>el.setAttribute("aria-label",t[el.dataset.al]));
   document.querySelectorAll("[data-tips]").forEach(el=>{el.innerHTML=[...t[el.dataset.tips],t.saved].map(x=>`<p>${x}</p>`).join("");});
-  if(!$("regSheet").hidden)$("regConsent").innerHTML=t.regConsentHTML;
   buildBands();buildResets();buildTabs();
   Object.values(TOOLS).forEach(x=>{x.render();x.update();});
   Calc.buildKeys();Calc.draw();statsBand();
@@ -598,5 +575,4 @@ try{history.replaceState({v:"home"},"");}catch(_){}
 fitViewport();
 if(!S.onboarded)go("settings");
 else if(Date.now()-(S.guideAt||0)>GUIDE_EVERY)openGuide();
-else if(!AT_REG.isDone())openReg();
 AT_REG.flush();
