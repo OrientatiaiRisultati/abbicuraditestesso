@@ -1,7 +1,7 @@
 "use strict";
 /* ======================= Base ======================= */
 const SUPPORT_EMAIL="contatti@fderiu.it";
-const DONATE={paypal:"",revolut:""}; // da completare con i link di Fabio
+const DONATE={paypal:"https://paypal.me/deriufabio",revolut:"https://revolut.me/fabio54qx"};
 const LANGS=["it","en","es","ru"],NAMES={it:"Italiano",en:"English",es:"Español",ru:"Русский"};
 const LOC={it:"it-IT",en:"en-GB",es:"es-ES",ru:"ru-RU"};
 const DAY=864e5,GUIDE_EVERY=30*DAY;
