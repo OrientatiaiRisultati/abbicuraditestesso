@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
-const S=Object.assign({lang:null,weekDay:1,weekTime:"00:00",roles:{public:false,staff:false,solo:false},comb:true,onboarded:false,guideAt:0,lastRole:null},store.get("at-settings",{}));
+const S=Object.assign({lang:null,weekDay:1,weekTime:"00:00",roles:{public:false,staff:false,solo:false},comb:true,onboarded:false,guideAt:0,lastRole:null,target:750},store.get("at-settings",{}));
 if(!LANGS.includes(S.lang)){const b=(navigator.language||"it").slice(0,2).toLowerCase();S.lang=LANGS.includes(b)?b:"it";}
 const saveS=()=>store.set("at-settings",S);
 let lang=S.lang;
@@ -24,7 +24,7 @@ const pulse=el=>{el.classList.remove("pulse");void el.offsetWidth;el.classList.a
 const hm=m=>{m=Math.round(m);const s=m<0?"-":"";m=Math.abs(m);return s+Math.floor(m/60)+":"+String(m%60).padStart(2,"0");};
 const decH=m=>(m/60).toFixed(2).replace(".",sep());
 const altTxt=m=>{const t=T();return `${Math.floor(m/60)} ${t.hourShort} ${String(Math.round(m)%60).padStart(2,"0")} ${t.min} · ${decH(m)} ${t.hours}`;};
-function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2200);}
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,msg.length>40?3800:2200);}
 
 const ICON={
  ta:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 0 1 17 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4-5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.7" fill="currentColor"/></svg>',
@@ -35,9 +35,10 @@ const ICON={
  help:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ ag:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 14.5h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
  back:'<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-const CVAR={ta:"--c-ta",calc:"--c-calc",dur:"--c-dur",int:"--c-int",stats:"--c-stats"};
+const CVAR={ta:"--c-ta",calc:"--c-calc",dur:"--c-dur",int:"--c-int",ag:"--c-ag",stats:"--c-stats"};
 const ROLE_COLOR={all:"var(--x-stats)",public:"var(--x-ta)",staff:"var(--x-dur)",solo:"var(--x-int)",comb:"var(--x-calc)"};
 
 /* ======================= Fasce in cima ======================= */
@@ -48,8 +49,8 @@ function buildBands(){
     const right=id==="settings"?'<span style="width:44px;flex:none"></span>':`<button class="icon-btn" type="button" data-go="settings" aria-label="${t.settings}">${ICON.gear}</button>`;
     let html=`<div class="in"><div class="band-top"><button class="back" type="button" data-go="home">${ICON.back}<span>${t.back}</span></button><h2>${t.names[id]}</h2>${right}</div>`;
     if(!noT){
-      const lbl=id==="stats"?t.thisWeek:t.total;
-      html+=`<div class="band-tot"><div><div class="lbl">${lbl}</div><div class="cnt" id="${id}-cnt"></div><div class="cnt" id="${id}-alt"></div></div><div class="big" id="${id}-tot" aria-live="polite">0</div></div>`;
+      const lbl=id==="stats"||id==="ag"?t.thisWeek:t.total;
+      html+=`<div class="band-tot"><div><div class="lbl" id="${id}-lbl">${lbl}</div><div class="cnt" id="${id}-cnt"></div><div class="cnt" id="${id}-alt"></div></div><div class="big" id="${id}-tot" aria-live="polite">0</div></div>`;
     }
     b.innerHTML=html+"</div>";
   });
@@ -321,7 +322,171 @@ $("sesForm").addEventListener("submit",e=>{
   S.lastRole=r;saveS();
   $("sesSheet").hidden=true;
   if(sesFromInt&&$("sesClear").checked)INT.reset(false);
-  toast(T().sesSaved);statsBand();homeValues();if(current==="stats")renderStats();
+  toast(pc?tgToast(pc,ts):T().sesSaved);statsBand();homeValues();if(current==="stats")renderStats();
+});
+
+/* ======================= Obiettivo settimanale per PC ======================= */
+const tgMin=()=>S.target>0?S.target:750;
+const pcKey=n=>String(n||"").trim().toLowerCase();
+// Ore fatte (sedute) e in agenda (appuntamenti non ancora registrati) per PC, nella settimana [s,e)
+function pcWeek(s,e,cat){
+  const g=new Map(),get=n=>{const k=pcKey(n);let o=g.get(k);if(!o){o={n,d:0,p:0,c:0};g.set(k,o);}return o;};
+  sessions.filter(x=>x.pc&&x.r!=="solo"&&x.t>=s&&x.t<e&&(!cat||inCat(x,cat))).sort((a,b)=>b.t-a.t).forEach(x=>{const o=get(x.pc);o.d+=x.m;o.c++;});
+  AG.filter(a=>a.pc&&a.r!=="solo"&&a.t>=s&&a.t<e&&!apDone(a)&&(!cat||inCat(a,cat))).forEach(a=>{get(a.pc).p+=a.m;});
+  return [...g.values()].sort((a,b)=>(b.d+b.p)-(a.d+a.p)||a.n.localeCompare(b.n));
+}
+function tgHTML(list,withPlan){
+  const t=T(),G=tgMin();
+  return list.map(o=>{const ok=o.d>=G,left=G-o.d,pl=withPlan?Math.min(o.p,Math.max(0,left)):0;
+    const dn=Math.min(100,o.d/G*100),pp=Math.min(100-dn,pl/G*100);
+    const lf=ok?(o.d>G?t.tgOver.replace("{x}",hm(o.d-G)):t.tgReached):t.tgLeft.replace("{x}",hm(left));
+    const sub=[o.c?plural(t.sesCount,o.c):"",withPlan&&o.p?`<span class="pp">${t.tgPlan.replace("{x}",hm(o.p))}</span>`:""].filter(Boolean).join(" · ");
+    return `<div class="tg${ok?" ok":""}"><div class="l1"><b>${esc(o.n)}</b><span class="h">${hm(o.d)} <small>/ ${hm(G)}</small></span></div>
+      <div class="bar" role="img" aria-label="${esc(o.n)}: ${hm(o.d)} / ${hm(G)}"><i class="dn" style="width:${dn}%"></i><i class="pl" style="width:${pp}%"></i></div>
+      <div class="l2"><span class="lf">${lf}</span><span>${sub}</span></div></div>`;}).join("");
+}
+function tgToast(pc,ts){
+  const t=T(),G=tgMin(),ws=weekStart(ts).getTime(),we=addDays(new Date(ws),7).getTime();
+  const d=sumMin(sessions.filter(x=>x.r!=="solo"&&pcKey(x.pc)===pcKey(pc)&&x.t>=ws&&x.t<we));
+  return (d>=G?t.tgToastOk:t.tgToast).replace("{pc}",pc).replace("{d}",hm(d)).replace("{t}",hm(G)).replace("{x}",hm(G-d));
+}
+
+
+/* ======================= Agenda (PC scheduling) ======================= */
+// Appuntamenti salvati solo su questo dispositivo: {id,t,m,r,pc,note,done}
+let AG=store.get("at-agenda",[]);if(!Array.isArray(AG))AG=[];
+const saveAG=()=>store.set("at-agenda",AG);
+const apDone=a=>!!(a.done&&sessions.some(s=>s.id===a.done));
+const AGS={off:0};
+const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x;};
+// Il calendario va per giorni interi, dal giorno di inizio settimana scelto nelle Impostazioni
+const calWeekStart=ts=>{const d=dayStart(ts);d.setDate(d.getDate()-((d.getDay()-S.weekDay+7)%7));return d;};
+const agWeek=()=>{const s=addDays(calWeekStart(Date.now()),7*AGS.off);return {s,e:addDays(s,7)};};
+// La settimana delle ore (per l'obiettivo) parte dal giorno e dall'ora scelti: quella che inizia nel primo giorno del calendario
+const tgWeekOf=s=>{const [hh,mm]=S.weekTime.split(":").map(Number);const a=new Date(s);a.setHours(hh||0,mm||0,0,0);return {s:a.getTime(),e:addDays(a,7).getTime()};};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const hhmm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const fTime=ts=>new Intl.DateTimeFormat(LOC[lang],{hour:"2-digit",minute:"2-digit"}).format(ts);
+function agBand(){
+  const t=T(),{s,e}=agWeek(),l=AG.filter(a=>a.t>=s.getTime()&&a.t<e.getTime()),m=sumMin(l);
+  const big=$("ag-tot");if(!big)return;
+  big.textContent=hm(m);$("ag-cnt").textContent=plural(t.agCount,l.length);$("ag-alt").textContent=decH(m)+" "+t.hours;
+  $("ag-lbl").textContent=AGS.off===0?t.agThisWeek:t.agWeekOf;
+}
+function agHomeDesc(){
+  const card=document.querySelector('#homeStats [data-go="ag"] .ds');if(!card)return;
+  const now=Date.now(),nx=AG.filter(a=>a.t+a.m*6e4>now).sort((a,b)=>a.t-b.t)[0],t=T();
+  if(!nx){card.textContent=t.desc.ag;return;}
+  const today=dayStart(now).getTime()===dayStart(nx.t).getTime();
+  const d=(today?t.agToday:new Intl.DateTimeFormat(LOC[lang],{weekday:"short",day:"numeric",month:"short"}).format(nx.t))+" "+fTime(nx.t)+(nx.pc?" · "+nx.pc:"");
+  card.textContent=t.agNext.replace("{d}",d);
+}
+function renderAgenda(){
+  const t=T(),{s,e}=agWeek(),now=Date.now(),L=LOC[lang];
+  const f=new Intl.DateTimeFormat(L,{day:"numeric",month:"short"});
+  $("ag-label").textContent=`${f.format(s)} – ${f.format(addDays(e,-1))}`;
+  $("ag-prev").setAttribute("aria-label",t.agPrevW);$("ag-next").setAttribute("aria-label",t.agNextW);
+  const fd=new Intl.DateTimeFormat(L,{weekday:"long",day:"numeric"});
+  let html="";
+  for(let i=0;i<7;i++){
+    const a=addDays(s,i),b=addDays(s,i+1),isT=now>=a.getTime()&&now<b.getTime();
+    const list=AG.filter(x=>x.t>=a.getTime()&&x.t<b.getTime()).sort((x,y)=>x.t-y.t);
+    const tot=sumMin(list);
+    html+=`<div class="day${isT?" today":""}"><div class="dh"><b>${esc(fd.format(a))}</b>${isT?`<span class="tday">${t.agToday}</span>`:""}${list.length?"":`<span class="free">${t.agFree}</span>`}<span class="sp"></span>${tot?`<span class="dt">${hm(tot)}</span>`:""}
+      <button class="add" type="button" data-agadd="${ymd(a)}" aria-label="${t.agAddDay}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`;
+    html+=list.length?`<div class="appts">${list.map(x=>{const dn=apDone(x),past=x.t+x.m*6e4<=now;
+      const st=dn?`<span class="st ok">✓</span>`:(past?`<span class="st todo">${t.agToLog}</span>`:"");
+      const sub=[x.r&&enabledRoles().length>1?t.roles[x.r]:"",hm(x.m),x.note?esc(x.note):""].filter(Boolean).join(" · ");
+      return `<button class="appt${dn?" done":""}" type="button" data-ap="${x.id}"><span class="tm">${fTime(x.t)}<small>${fTime(x.t+x.m*6e4)}</small></span>
+        <span class="who"><b>${esc(x.pc||t.roles.solo)}</b><span>${sub}</span></span>${st}</button>`;}).join("")}</div>`:"";
+    html+="</div>";
+  }
+  $("ag-days").innerHTML=html;
+  const show=S.roles.public||S.roles.staff,tw=tgWeekOf(s),arr=show?pcWeek(tw.s,tw.e):[];
+  $("agTgBlock").hidden=!arr.length;
+  if(arr.length){$("ag-tg-h").textContent=t.tgTitle.replace("{t}",hm(tgMin()));$("ag-tg").innerHTML=tgHTML(arr,true);}
+  agBand();
+}
+$("ag-prev").addEventListener("click",()=>{AGS.off--;renderAgenda();});
+$("ag-next").addEventListener("click",()=>{AGS.off++;renderAgenda();});
+
+let agEditing=null,agWarned=false;
+function pcNames(){const names=[];
+  [...sessions,...AG].slice().sort((a,b)=>b.t-a.t).forEach(s=>{if(s.pc&&!names.some(n=>pcKey(n)===pcKey(s.pc)))names.push(s.pc);});
+  $("pcList").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");}
+function agSetRole(pick){
+  const t=T(),roles=enabledRoles();
+  $("agTypes").innerHTML=roles.map(r=>`<label><input type="radio" name="agRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");
+  $("agTypesWrap").hidden=roles.length<2;$("agPCWrap").hidden=pick==="solo";
+}
+function openAg(ap,dayStr){
+  const t=T();agEditing=ap?ap.id:null;agWarned=false;pcNames();
+  const roles=enabledRoles(),pick=ap&&roles.includes(ap.r)?ap.r:(roles.includes(S.lastRole)?S.lastRole:roles.find(r=>r!=="solo")||roles[0]);
+  agSetRole(pick);
+  $("ag-h").textContent=ap?t.agEdit:t.agNew;
+  $("agPC").value=ap?ap.pc||"":"";$("agPC").placeholder=t.pcPh;$("agNote").value=ap?ap.note||"":"";$("agNote").placeholder=t.agNotePh;
+  let d,startMin,m;
+  if(ap){d=new Date(ap.t);startMin=d.getHours()*60+d.getMinutes();m=ap.m;}
+  else{
+    d=dayStr?new Date(dayStr+"T00:00"):new Date();
+    const last=AG.slice().sort((a,b)=>b.id.localeCompare(a.id))[0];
+    m=last?last.m:150;startMin=last?(new Date(last.t).getHours()*60+new Date(last.t).getMinutes()):600;
+    if(!dayStr){const n=new Date();if(dayStart(d).getTime()===dayStart(n).getTime()){startMin=Math.ceil((n.getHours()*60+n.getMinutes()+1)/30)*30;if(startMin>=1440)startMin=1410;}}
+    if(AGS.off!==0&&!dayStr){d=agWeek().s;}
+  }
+  $("agDate").value=ymd(d);$("agTime").value=hhmm(startMin);
+  $("agH").value=Math.floor(m/60);$("agM").value=String(m%60).padStart(2,"0");
+  const dn=ap&&apDone(ap);
+  $("agIsDone").hidden=!dn;$("agDoneBtn").hidden=!ap||dn;$("agDel").hidden=!ap;$("agDelConf").hidden=true;$("agErr").hidden=true;
+  $("agSheet").hidden=false;
+  setTimeout(()=>{if(!ap&&pick!=="solo")$("agPC").focus();},60);
+}
+function agRead(){
+  const t=T(),err=msg=>{$("agErr").textContent=msg;$("agErr").hidden=false;return null;};
+  const r=(document.querySelector('input[name="agRole"]:checked')||{}).value||enabledRoles()[0];
+  const pc=r==="solo"?"":$("agPC").value.trim().replace(/\s+/g," ").slice(0,60);
+  if(r!=="solo"&&!pc)return err(t.agNeedPC);
+  const h=parseInt(digits($("agH").value)||"0",10),mi=parseInt(digits($("agM").value)||"0",10),m=h*60+mi;
+  if(m<=0)return err(t.sesNoDur);
+  const [y,mo,d]=($("agDate").value||"").split("-").map(Number),[hh,mm]=($("agTime").value||"00:00").split(":").map(Number);
+  if(!y)return err(t.sesNoDur);
+  const ts=new Date(y,mo-1,d,hh||0,mm||0).getTime();
+  return {t:ts,m,r,pc,note:$("agNote").value.trim().slice(0,80)};
+}
+function agStore(v){
+  let ap=agEditing&&AG.find(a=>a.id===agEditing);
+  if(ap)Object.assign(ap,v);else{ap=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},v);AG.push(ap);agEditing=ap.id;}
+  if(!ap.pc)delete ap.pc;if(!ap.note)delete ap.note;
+  AG.sort((a,b)=>a.t-b.t);saveAG();if(v.r)S.lastRole=v.r,saveS();return ap;
+}
+function agAfter(){
+  const ap=AG.find(a=>a.id===agEditing);
+  if(ap){const ws=calWeekStart(Date.now()).getTime();AGS.off=Math.floor((dayStart(ap.t).getTime()-ws+DAY/2)/(7*DAY));}
+  $("agSheet").hidden=true;if(current==="ag")renderAgenda();agBand();homeValues();
+}
+$("agTypes").addEventListener("change",e=>{$("agPCWrap").hidden=e.target.value==="solo";});
+$("agCancel").addEventListener("click",()=>{$("agSheet").hidden=true;});
+$("agSheet").addEventListener("click",e=>{if(e.target.id==="agSheet")$("agSheet").hidden=true;});
+$("agForm").addEventListener("submit",e=>{
+  e.preventDefault();const v=agRead();if(!v)return;
+  const ov=AG.find(a=>a.id!==agEditing&&a.t<v.t+v.m*6e4&&v.t<a.t+a.m*6e4);
+  if(ov&&!agWarned){agWarned=true;$("agErr").textContent=T().agOverlap.replace("{x}",`${ov.pc||T().roles.solo} ${fTime(ov.t)}–${fTime(ov.t+ov.m*6e4)}`);$("agErr").hidden=false;return;}
+  agStore(v);agAfter();toast(T().agSaved);
+});
+$("agDoneBtn").addEventListener("click",()=>{
+  const v=agRead();if(!v)return;const ap=agStore(v);
+  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ap.t,m:ap.m,r:ap.r||enabledRoles()[0]};if(ap.pc)ns.pc=ap.pc;
+  sessions.push(ns);sessions.sort((a,b)=>a.t-b.t);saveSessions();
+  ap.done=ns.id;saveAG();statsBand();agAfter();
+  toast(ap.pc?tgToast(ap.pc,ap.t):T().agLogged);
+});
+$("agDel").addEventListener("click",()=>{$("agDel").hidden=true;$("agDelConf").hidden=false;});
+$("agDelNo").addEventListener("click",()=>{$("agDel").hidden=false;$("agDelConf").hidden=true;});
+$("agDelYes").addEventListener("click",()=>{AG=AG.filter(a=>a.id!==agEditing);saveAG();$("agSheet").hidden=true;renderAgenda();agHomeDesc();toast(T().agDeleted);});
+$("agAdd").addEventListener("click",()=>openAg(null,null));
+$("ag-days").addEventListener("click",e=>{
+  const ad=e.target.closest("[data-agadd]");if(ad){openAg(null,ad.dataset.agadd);return;}
+  const b=e.target.closest("[data-ap]");if(b){const ap=AG.find(a=>a.id===b.dataset.ap);if(ap)openAg(ap,null);}
 });
 
 /* ======================= Statistiche ======================= */
@@ -388,7 +553,12 @@ function renderStats(){
   $("st-chart").innerHTML=chartSVG(P.b,ROLE_COLOR[ST.cat]);
   const showPC=ST.cat!=="solo"&&!(enabledRoles().length===1&&enabledRoles()[0]==="solo");
   $("pcBlock").hidden=!showPC;
-  if(showPC){
+  if(showPC&&ST.p==="w"){
+    $("pcBlockH").textContent=t.tgTitle.replace("{t}",hm(tgMin()));
+    const arr=pcWeek(P.s.getTime(),P.e.getTime(),ST.cat);
+    $("st-pc").innerHTML=arr.length?tgHTML(arr,true):`<p class="empty">${t.noPC}</p>`;
+  }else if(showPC){
+    $("pcBlockH").textContent=t.byPC;
     const g=new Map();
     inP.filter(s=>inCat(s,ST.cat)&&s.pc&&s.r!=="solo").sort((x,y)=>y.t-x.t).forEach(s=>{const k=s.pc.toLowerCase();const o=g.get(k)||{n:s.pc,m:0,c:0};o.m+=s.m;o.c++;g.set(k,o);});
     const arr=[...g.values()].sort((a,b)=>b.m-a.m);
@@ -444,12 +614,17 @@ function renderSettings(){
   $("mailBtn").href=mailHref();$("shareUrl").textContent=SITE_URL.replace("https://","");$("mailAddr").textContent=SUPPORT_EMAIL;
   document.querySelectorAll("[data-donate]").forEach(el=>el.innerHTML=donateHTML());
   $("delAll").hidden=false;$("delAllConf").hidden=true;
+  const G=tgMin();$("tgH").value=Math.floor(G/60);$("tgM").value=String(G%60).padStart(2,"0");
+  $("tgPanel").hidden=!(S.roles.public||S.roles.staff);
 }
+function saveTarget(){const h=parseInt(digits($("tgH").value)||"0",10),m=Math.min(59,parseInt(digits($("tgM").value)||"0",10)),v=h*60+m;
+  S.target=v>0?v:750;saveS();$("tgH").value=Math.floor(S.target/60);$("tgM").value=String(S.target%60).padStart(2,"0");}
+$("tgH").addEventListener("change",saveTarget);$("tgM").addEventListener("change",saveTarget);
 $("setLang").addEventListener("change",e=>{if(e.target.name!=="lang")return;lang=S.lang=e.target.value;saveS();applyLang();});
 $("wkDay").addEventListener("change",e=>{S.weekDay=+e.target.value;saveS();renderSettings();statsBand();homeValues();});
 $("wkTime").addEventListener("change",e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.weekTime=e.target.value;saveS();renderSettings();statsBand();homeValues();}});
 $("setRoles").addEventListener("change",e=>{S.roles[e.target.value]=e.target.checked;saveS();$("roleWarn").hidden=true;
-  $("combPanel").hidden=!(S.roles.public&&S.roles.staff);});
+  $("combPanel").hidden=!(S.roles.public&&S.roles.staff);$("tgPanel").hidden=!(S.roles.public||S.roles.staff);});
 $("setComb").addEventListener("change",e=>{S.comb=e.target.checked;saveS();});
 $("openGuide").addEventListener("click",()=>openGuide());
 $("copyMail").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(SUPPORT_EMAIL);toast(T().copied);}
@@ -477,7 +652,7 @@ $("copyShare").addEventListener("click",()=>copyText(SITE_URL,$("shareUrl"),T().
 
 /* ======================= Guida ======================= */
 let gi=0;
-const GICON=[["ta","ta"],["ta","ta"],["int","int"],["stats","stats"],["help","dur"]];
+const GICON=[["ta","ta"],["ta","ta"],["int","int"],["stats","stats"],["ag","ag"],["help","dur"]];
 function openGuide(){gi=0;drawGuide();$("guideSheet").hidden=false;setTimeout(()=>$("g-next").focus(),50);}
 function closeGuide(){$("guideSheet").hidden=true;S.guideAt=Date.now();saveS();}
 function drawGuide(){
@@ -498,7 +673,7 @@ $("g-prev").addEventListener("click",()=>{if(gi===0)closeGuide();else{gi--;drawG
 $("g-next").addEventListener("click",()=>{if(gi===T().guide.length-1)closeGuide();else{gi++;drawGuide();}});
 
 /* ======================= Home e navigazione ======================= */
-const TOOL_LIST=["ta","calc","dur","int"],TAB_LIST=["ta","calc","dur","int","stats"];
+const TOOL_LIST=["ta","calc","dur","int"],TAB_LIST=["ta","calc","dur","int","ag","stats"];
 function cardHTML(id,val){
   const t=T();
   return `<button class="card-tool" type="button" data-go="${id}"><span class="chip" style="background:var(${CVAR[id]})">${ICON[id]}</span>
@@ -507,7 +682,8 @@ function cardHTML(id,val){
 }
 function renderHome(){
   $("homeTools").innerHTML=TOOL_LIST.map(id=>cardHTML(id,id==="calc"?null:(VAL[id]??""))).join("");
-  $("homeStats").innerHTML=cardHTML("stats",VAL.stats??"0:00");
+  $("homeStats").innerHTML=cardHTML("ag",null)+cardHTML("stats",VAL.stats??"0:00");
+  agHomeDesc();
 }
 function homeValues(){["ta","dur","int","stats"].forEach(id=>{const e=$("home-v-"+id);if(e&&VAL[id]!=null)e.textContent=VAL[id];});}
 function buildTabs(){
@@ -522,10 +698,11 @@ function show(v){
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.go===v)));
   const a=document.activeElement;if(a&&a.matches&&a.matches("input"))a.blur();
   if(v==="stats")renderStats();
+  if(v==="ag"){renderAgenda();if(AGS.off===0)requestAnimationFrame(()=>{const d=document.querySelector(".day.today"),sc=document.querySelector('[data-view="ag"] .scroll');if(d&&sc)sc.scrollTop=Math.max(0,d.offsetTop-sc.offsetTop-8);});}
   if(v==="settings")renderSettings();
   if(v==="home")renderHome();
   if(v==="home"&&pendingGuide){pendingGuide=false;openGuide();}
-  const sc=document.querySelector(`[data-view="${v}"] .scroll`);if(sc&&v!=="ta"&&v!=="dur"&&v!=="int")sc.scrollTop=0;
+  const sc=document.querySelector(`[data-view="${v}"] .scroll`);if(sc&&v!=="ta"&&v!=="dur"&&v!=="int"&&v!=="ag")sc.scrollTop=0;
   keepTop();
 }
 function go(v){
@@ -536,11 +713,11 @@ function go(v){
 }
 window.addEventListener("popstate",e=>{
   if(!$("guideSheet").hidden&&!pendingGuide){closeGuide();}
-  ["sesSheet","insSheet"].forEach(id=>$(id).hidden=true);
+  ["sesSheet","insSheet","agSheet"].forEach(id=>$(id).hidden=true);
   show((e.state&&e.state.v)||"home");
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go);}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){["sesSheet","insSheet"].forEach(id=>$(id).hidden=true);if(!$("guideSheet").hidden)closeGuide();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){["sesSheet","insSheet","agSheet"].forEach(id=>$(id).hidden=true);if(!$("guideSheet").hidden)closeGuide();}});
 
 /* ======================= Installazione ======================= */
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -566,7 +743,7 @@ function applyLang(){
   document.querySelectorAll("[data-tips]").forEach(el=>{el.innerHTML=[...t[el.dataset.tips],t.saved].map(x=>`<p>${x}</p>`).join("");});
   buildBands();buildResets();buildTabs();
   Object.values(TOOLS).forEach(x=>{x.render();x.update();});
-  Calc.buildKeys();Calc.draw();statsBand();
+  Calc.buildKeys();Calc.draw();statsBand();agBand();
   $("taSes").value=taFmt(taSesD);$("taSes").placeholder="0"+sep()+"00";renderNet();
   show(current);
 }
