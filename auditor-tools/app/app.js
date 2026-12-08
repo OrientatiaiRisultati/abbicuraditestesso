@@ -293,11 +293,11 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const sumMin=(list)=>list.reduce((a,s)=>a+s.m,0);
 const inCat=(s,cat)=>cat==="all"||(cat==="comb"?(s.r==="public"||s.r==="staff"):s.r===cat);
 
-let sesFrom=null;
+let sesFrom=null,sesAp=null;
 function sesSetRole(pick){const t=T();$("sesTypes").innerHTML=enabledRoles().map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
 function openSes(src){
   sesFrom=src||null;const fromInt=src==="int";const t=T();
-  const roles=enabledRoles(),pick=roles.includes(S.lastRole)?S.lastRole:roles[0];
+  const roles=enabledRoles();let pick=roles.includes(S.lastRole)&&S.lastRole!=="solo"?S.lastRole:(roles.find(r=>r!=="solo")||roles[0]);
   sesSetRole(pick);
   pcNames();
   $("sesPC").value="";$("sesPC").placeholder=t.pcPh;$("pcWrap").hidden=pick==="solo";
@@ -311,9 +311,13 @@ function openSes(src){
   if(start===null)start=now.getHours()*60+now.getMinutes();
   $("sesTime").value=`${String(Math.floor(start/60)%24).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
   $("sesH").value=m?Math.floor(m/60):"";$("sesM").value=m?String(m%60).padStart(2,"0"):"";
-  $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;pcChips("sesPCChips","sesPC");
-  $("sesSheet").hidden=false;
-  setTimeout(()=>{(m?$("sesForm").querySelector('[type="submit"]'):$("sesH")).focus();},50);
+  $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;
+  // Se oggi in agenda c'è un appuntamento non ancora registrato, proponi il suo PC (il più vicino all'ora di inizio)
+  sesAp=null;const st0=new Date(now);st0.setHours(Math.floor(start/60)%24,start%60,0,0);
+  const cand=AG.filter(a=>!apDone(a)&&a.pc&&dayStart(a.t).getTime()===dayStart(now).getTime()).sort((a,b)=>Math.abs(a.t-st0)-Math.abs(b.t-st0))[0];
+  if(cand&&roles.includes(cand.r)){sesAp=cand.id;$("sesPC").value=cand.pc;sesSetRole(cand.r);}
+  pcChips("sesPCChips","sesPC");
+  $("sesSheet").hidden=false;$("sesForm").scrollTop=0;
 }
 $("saveFromInt").addEventListener("click",()=>{if(intTotal>0)openSes("int");else toast(T().sesNoInt);});
 $("saveFromDur").addEventListener("click",()=>{if(durTotal>0)openSes("dur");else toast(T().sesNoDurRows);});
@@ -346,9 +350,11 @@ $("sesForm").addEventListener("submit",e=>{
   const ts=new Date(y,(mo||1)-1,d||1,hh||0,mm||0).getTime();
   const r=(document.querySelector('input[name="sesRole"]:checked')||{}).value||enabledRoles()[0];
   const pc=r==="solo"?"":$("sesPC").value.trim().replace(/\s+/g," ").slice(0,60);
+  if(r!=="solo"&&!pc){$("sesErr").textContent=T().agNeedPC;$("sesErr").hidden=false;$("sesPC").focus();return;}
   const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc,r);}
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
+  const ap=sesAp&&AG.find(a=>a.id===sesAp);if(ap&&pcKey(ap.pc)===pcKey(pc)&&dayStart(ap.t).getTime()===dayStart(ts).getTime()){ap.done=ns.id;saveAG();}
   S.lastRole=r;saveS();
   $("sesSheet").hidden=true;
   if(sesFrom==="int"&&$("sesClear").checked)INT.reset(false);
