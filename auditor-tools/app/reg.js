@@ -8,7 +8,7 @@ window.AT_REG={
   // Se manca il modulo di una lingua si usa quello italiano.
   actions:{
     it:"https://304efd88.sibforms.com/serve/MUIFABsPfpf6-c9l9WqXLknDrPHgyBIFk4kWuqfrZB3LlEZH3uwywJw-qpf8YbKJW5NeFCHFHOvpHDKXIssx5fHY2fMALSn94HS9DaXMTCErhzSFD5ZZ8eXgdYXtI5bP3QxTkWiJ5JXk9NoJeJQ7uNqJpq6LVTXt_Zw2Iraj3GQNEgN6VIFZlzTGdJBWl4gOIq9qBf_fureW5T_mqw==",
-    en:"",es:"",ru:""
+    en:"https://304efd88.sibforms.com/serve/MUIFACWY0PGEU_GNTJSVyhayk3XynR36ZeUyMy5RzHXm8u7qrwIrjkV0YItkV6MfYVumiDqZkMtiFL5NvMfiDtG382MLb_1xTkbNPQKW_zR8_Aat19MpC9nBwNx6H63cYrUZd2uo37Iakdhb7eeCVkVHrSxUyEqvSaRPh5yl9vK3njMpMu-kgIcf3pdsznDUDpPM1Ea_Lxlg7y_Crw==",es:"https://304efd88.sibforms.com/serve/MUIFAGbjlmNopaZ6To2do0jHue7jNqQhDImjl-xy6pr2axKgoqWaOr8-rcO3QZhlcphuMiT7o8QvBsYMyyQsJtpD71GQ0m5d2X1TUQWrdQHjcWjN7J1pnxTPKVp_mAOINi1AG7farRZmvjB1hdoA3wa0Y6uj_dhYXrWt8R5xujjt555zVsisSKOTtMzGKOuAyw-9Tm-Ox-FSfGgF8w==",ru:"https://304efd88.sibforms.com/serve/MUIFAIQyLu6tSlc7jBQ9P1CMUDTMe3-I2zWFdfEaGpUZpsT_Szm0MwPjOU5FkueJClIXBHRx2UNLnSzLDJlC1yuTTTiAlckU-HjhpDwi23mv8O3x_rQ6m_ZYGyRjybh-PqV0IW7RlOyS73YrG4c6T-VU9NxRLizvjlJsTi_YveAuauCtVcZ0KiGgnx0uX7rWf3mJtGZv-W2TN1RE6A=="
   },
   get action(){return this.actions.it;},
   actionFor(lang){return this.actions[lang]||this.actions.it;},
