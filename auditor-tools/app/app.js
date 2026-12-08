@@ -71,8 +71,16 @@ function fitViewport(){const vv=window.visualViewport;if(!vv)return;
   document.body.style.transform=vv.offsetTop?`translateY(${vv.offsetTop}px)`:"";}
 if(window.visualViewport){visualViewport.addEventListener("resize",fitViewport);visualViewport.addEventListener("scroll",fitViewport);}
 window.addEventListener("scroll",keepTop,{passive:true});
-document.addEventListener("focusin",e=>{if(e.target.closest(".row"))document.body.classList.add("typing");});
-document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest(".row"))document.body.classList.remove("typing");},60));
+// Con la tastiera aperta: via la barra in basso; nei moduli (non nelle righe) anche il totale grande, così il campo resta visibile
+const isField=el=>el&&el.matches&&el.matches("input:not([type=checkbox]):not([type=radio]),textarea,select");
+let fieldT=0;
+document.addEventListener("focusin",e=>{const el=e.target;if(!isField(el))return;
+  document.body.classList.add("typing");document.body.classList.toggle("typing-form",!el.closest(".row"));
+  if(el.closest(".row"))return;
+  clearTimeout(fieldT);fieldT=setTimeout(()=>{const box=el.closest(".sheet")||el.closest(".scroll");if(!box)return;
+    const target=el.closest(".panel,.field,.pcadd,.netin")||el,br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();
+    if(tr.top<br.top+8||tr.bottom>br.bottom-8)box.scrollTo({top:box.scrollTop+(tr.top-br.top)-12,behavior:"smooth"});keepTop();},320);});
+document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!isField(a))document.body.classList.remove("typing","typing-form");},80));
 
 /* ======================= Strumenti a righe ======================= */
 function RowTool(cfg){
@@ -286,10 +294,11 @@ const sumMin=(list)=>list.reduce((a,s)=>a+s.m,0);
 const inCat=(s,cat)=>cat==="all"||(cat==="comb"?(s.r==="public"||s.r==="staff"):s.r===cat);
 
 let sesFrom=null;
+function sesSetRole(pick){const t=T();$("sesTypes").innerHTML=enabledRoles().map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
 function openSes(src){
   sesFrom=src||null;const fromInt=src==="int";const t=T();
   const roles=enabledRoles(),pick=roles.includes(S.lastRole)?S.lastRole:roles[0];
-  $("sesTypes").innerHTML=roles.map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");
+  sesSetRole(pick);
   pcNames();
   $("sesPC").value="";$("sesPC").placeholder=t.pcPh;$("pcWrap").hidden=pick==="solo";
   const now=new Date();
@@ -313,7 +322,7 @@ $("sesTypes").addEventListener("change",e=>{$("pcWrap").hidden=e.target.value===
 // PC come pulsanti da toccare: le liste a tendina sul telefono funzionano male
 function pcChips(boxId,inputId){
   const box=$(boxId),inp=$(inputId);if(!box)return;
-  const list=PCS.slice().sort((a,b)=>a.n.localeCompare(b.n)),cur=pcKey(inp.value),t=T(),many=S.roles.public&&S.roles.staff;
+  const list=PCS.slice().sort((a,b)=>a.n.localeCompare(b.n)),cur=pcKey(inp.value),t=T(),many=true;
   box.innerHTML=list.map(o=>`<button type="button" data-pick="${esc(o.n)}" data-role="${o.r}" aria-pressed="${pcKey(o.n)===cur}">${esc(o.n)}${many?`<small>${t.roles[o.r]}</small>`:""}</button>`).join("");
   const names=list;
   box.hidden=!names.length;
@@ -321,7 +330,9 @@ function pcChips(boxId,inputId){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;const box=b.parentElement,inp=$(box.dataset.for);
   inp.value=b.dataset.pick;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));inp.dispatchEvent(new Event("input"));
   // il tipo del PC (pubblico/staff) si imposta da solo
-  const rad=box.closest("form").querySelector(`input[type=radio][value="${b.dataset.role}"]`);if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}});
+  let rad=box.closest("form").querySelector(`input[type=radio][value="${b.dataset.role}"]`);
+  if(!rad){ensureRole(b.dataset.role);if(box.id==="agPCChips")agSetRole(b.dataset.role);else sesSetRole(b.dataset.role);rad=box.closest("form").querySelector(`input[type=radio][value="${b.dataset.role}"]`);}
+  if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}});
 ["sesPC","agPC"].forEach(id=>$(id).addEventListener("input",e=>{const box=document.querySelector(`[data-for="${id}"]`);if(!box)return;const k=pcKey(e.target.value);
   box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(pcKey(x.dataset.pick)===k)));
   const o=findPC(e.target.value);if(o&&e.isTrusted){const rad=box.closest("form").querySelector(`input[type=radio][value="${o.r}"]`);if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}}}));
@@ -444,17 +455,19 @@ function renderAgenda(){
 }
 let newPCRole=null;
 function renderPCS(){const t=T();$("pcNew").placeholder=t.addPCPh;
-  const many=S.roles.public&&S.roles.staff;if(!many||!newPCRole)newPCRole=defPCRole();
-  $("pcRole").hidden=!many;
+  const many=true;if(!newPCRole)newPCRole=defPCRole();
+  $("pcRole").hidden=false;
   $("pcRole").innerHTML=["public","staff"].map(r=>`<button type="button" data-nr="${r}" aria-pressed="${newPCRole===r}">${t.roles[r]}</button>`).join("");
   $("pcChips").innerHTML=PCS.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(o=>`<span>${esc(o.n)}${many?`<button type="button" class="rl" data-pcrole="${esc(o.n)}" aria-label="${esc(t.pcType)}: ${t.roles[o.r]}">${t.roles[o.r]}</button>`:""}<button type="button" data-pcdel="${esc(o.n)}" aria-label="${esc(t.pcRemove)}: ${esc(o.n)}">${delIcon}</button></span>`).join("");}
 $("pcRole").addEventListener("click",e=>{const b=e.target.closest("[data-nr]");if(!b)return;newPCRole=b.dataset.nr;renderPCS();});
+// Se aggiungi un PC di un tipo che non avevi attivato nelle Impostazioni, lo attiviamo: altrimenti le sue ore non comparirebbero
+function ensureRole(r,quiet){if((r==="public"||r==="staff")&&!S.roles[r]){S.roles[r]=true;saveS();const m=T().roleOn.replace("{r}",T().roles[r]);if(!quiet)toast(m);return m;}return "";}
 $("pcAddForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanPC($("pcNew").value),t=T();if(!n)return;
   if(findPC(n)){$("pcErr").textContent=t.pcExists;$("pcErr").hidden=false;return;}
-  rememberPC(n,newPCRole);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(t.pcAdded);});
+  const on=ensureRole(newPCRole,true);rememberPC(n,newPCRole);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(on?t.pcAdded+" · "+on:t.pcAdded);});
 $("pcNew").addEventListener("input",()=>{$("pcErr").hidden=true;});
 $("pcChips").addEventListener("click",e=>{
-  const rb=e.target.closest("[data-pcrole]");if(rb){const o=findPC(rb.dataset.pcrole);if(o){o.r=o.r==="public"?"staff":"public";savePCS();renderAgenda();}return;}
+  const rb=e.target.closest("[data-pcrole]");if(rb){const o=findPC(rb.dataset.pcrole);if(o){o.r=o.r==="public"?"staff":"public";ensureRole(o.r);savePCS();renderAgenda();}return;}
   const b=e.target.closest("[data-pcdel]");if(!b)return;
   if(!b.classList.contains("arm")){b.classList.add("arm");b.style.color="var(--neg)";clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("arm");b.style.color="";},3000);return;}
   PCS=PCS.filter(x=>pcKey(x.n)!==pcKey(b.dataset.pcdel));savePCS();renderAgenda();});
