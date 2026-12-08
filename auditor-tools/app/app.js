@@ -152,10 +152,12 @@ const TA=RowTool({id:"ta",key:"ta-calc-v1",fields:["hi","lo"],cls:"c5",maxLen:5,
 /* Somma tempi: ultime due cifre = minuti */
 const durMin=d=>{if(!d)return null;return parseInt(d.slice(0,-2)||"0",10)*60+parseInt(d.slice(-2),10);};
 const durFmt=d=>{if(!d)return"";const m=d.slice(-2).padStart(2,"0"),h=(d.slice(0,-2)||"0").replace(/^0+(?=\d)/,"");return h+":"+m;};
+let durTotal=0;
 const DUR=RowTool({id:"dur",key:"bm-dur-v1",fields:["t"],cls:"c4",maxLen:5,labels:{t:"durIn"},
   seed:[{t:"102"},{t:"47"},{t:"546"}],fmt:durFmt,ph:()=>"0:00",autoNext:null,
   rowResult:r=>{const m=durMin(r.t);if(m===null)return null;return {val:m,text:hm(m),bad:false};},
-  total:res=>{const m=res.reduce((a,b)=>a+b,0);VAL.dur=hm(m);const e=$("dur-tot");if(e){e.textContent=VAL.dur;$("dur-alt").textContent=altTxt(m);}return {key:m};}});
+  total:res=>{const m=res.reduce((a,b)=>a+b,0);durTotal=m;VAL.dur=hm(m);const e=$("dur-tot");if(e){e.textContent=VAL.dur;$("dur-alt").textContent=altTxt(m);}
+    const sb=$("saveFromDur");if(sb)sb.disabled=m<=0;return {key:m};}});
 /* Intervalli: 1600 -> 16:00 */
 const clockMin=d=>{if(!d)return null;let h,m;if(d.length<=2){h=+d;m=0;}else{h=+d.slice(0,-2);m=+d.slice(-2);}
   if(h>24||m>59||(h===24&&m>0))return NaN;return h*60+m;};
@@ -283,9 +285,9 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const sumMin=(list)=>list.reduce((a,s)=>a+s.m,0);
 const inCat=(s,cat)=>cat==="all"||(cat==="comb"?(s.r==="public"||s.r==="staff"):s.r===cat);
 
-let sesFromInt=false;
-function openSes(fromInt){
-  sesFromInt=fromInt;const t=T();
+let sesFrom=null;
+function openSes(src){
+  sesFrom=src||null;const fromInt=src==="int";const t=T();
   const roles=enabledRoles(),pick=roles.includes(S.lastRole)?S.lastRole:roles[0];
   $("sesTypes").innerHTML=roles.map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");
   pcNames();
@@ -296,16 +298,31 @@ function openSes(fromInt){
   if(fromInt){
     INT.rows().forEach(r=>{const a=clockMin(r.a),b=clockMin(r.b);if(a==null||b==null||isNaN(a)||isNaN(b))return;if(start===null)start=a;let d=b-a;if(d<0)d+=1440;m+=d;});
   }
+  if(src==="dur"){m=durTotal;start=now.getHours()*60+now.getMinutes()-m;if(start<0)start+=1440;}
   if(start===null)start=now.getHours()*60+now.getMinutes();
   $("sesTime").value=`${String(Math.floor(start/60)%24).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
   $("sesH").value=m?Math.floor(m/60):"";$("sesM").value=m?String(m%60).padStart(2,"0"):"";
-  $("sesClearWrap").hidden=!fromInt;$("sesErr").hidden=true;
+  $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;pcChips("sesPCChips","sesPC");
   $("sesSheet").hidden=false;
   setTimeout(()=>{(m?$("sesForm").querySelector('[type="submit"]'):$("sesH")).focus();},50);
 }
-$("saveFromInt").addEventListener("click",()=>{if(intTotal>0)openSes(true);else toast(T().sesNoInt);});
-$("addSession").addEventListener("click",()=>openSes(false));
+$("saveFromInt").addEventListener("click",()=>{if(intTotal>0)openSes("int");else toast(T().sesNoInt);});
+$("saveFromDur").addEventListener("click",()=>{if(durTotal>0)openSes("dur");else toast(T().sesNoDurRows);});
+$("addSession").addEventListener("click",()=>openSes(null));
 $("sesTypes").addEventListener("change",e=>{$("pcWrap").hidden=e.target.value==="solo";});
+// PC come pulsanti da toccare: le liste a tendina sul telefono funzionano male
+function pcChips(boxId,inputId){
+  const box=$(boxId),inp=$(inputId);if(!box)return;
+  const names=[];PCS.forEach(n=>names.push(n));
+  [...sessions,...AG].slice().sort((a,b)=>b.t-a.t).forEach(x=>{if(x.pc&&x.r!=="solo"&&!names.some(n=>pcKey(n)===pcKey(x.pc)))names.push(x.pc);});
+  const cur=pcKey(inp.value);
+  box.innerHTML=names.map(n=>`<button type="button" data-pick="${esc(n)}" aria-pressed="${pcKey(n)===cur}">${esc(n)}</button>`).join("");
+  box.hidden=!names.length;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;const box=b.parentElement,inp=$(box.dataset.for);
+  inp.value=b.dataset.pick;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));inp.dispatchEvent(new Event("input"));});
+["sesPC","agPC"].forEach(id=>$(id).addEventListener("input",e=>{const box=document.querySelector(`[data-for="${id}"]`);if(!box)return;const k=pcKey(e.target.value);
+  box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(pcKey(x.dataset.pick)===k)));}));
 $("sesCancel").addEventListener("click",()=>{$("sesSheet").hidden=true;});
 $("sesSheet").addEventListener("click",e=>{if(e.target.id==="sesSheet")$("sesSheet").hidden=true;});
 $("sesForm").addEventListener("submit",e=>{
@@ -321,7 +338,8 @@ $("sesForm").addEventListener("submit",e=>{
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   S.lastRole=r;saveS();
   $("sesSheet").hidden=true;
-  if(sesFromInt&&$("sesClear").checked)INT.reset(false);
+  if(sesFrom==="int"&&$("sesClear").checked)INT.reset(false);
+  if(sesFrom==="dur"&&$("sesClear").checked)DUR.reset(false);
   toast(pc?tgToast(pc,ts):T().sesSaved);statsBand();homeValues();if(current==="stats")renderStats();
 });
 
@@ -452,12 +470,13 @@ function openAg(ap,dayStr){
     if(!dayStr){const n=new Date();if(dayStart(d).getTime()===dayStart(n).getTime()){startMin=Math.ceil((n.getHours()*60+n.getMinutes()+1)/30)*30;if(startMin>=1440)startMin=1410;}}
     if(AGS.off!==0&&!dayStr){d=agWeek().s;}
   }
+  pcChips("agPCChips","agPC");
   $("agDate").value=ymd(d);$("agTime").value=hhmm(startMin);
   $("agH").value=Math.floor(m/60);$("agM").value=String(m%60).padStart(2,"0");agQuickMark();
   const dn=ap&&apDone(ap);
   $("agIsDone").hidden=!dn;$("agDoneBtn").hidden=!ap||dn;$("agDel").hidden=!ap;$("agDelConf").hidden=true;$("agErr").hidden=true;
   $("agSheet").hidden=false;
-  setTimeout(()=>{if(!ap&&pick!=="solo")$("agPC").focus();},60);
+  setTimeout(()=>{if(!ap&&pick!=="solo"&&$("agPCChips").hidden)$("agPC").focus();},60);
 }
 function agQuickMark(){const m=parseInt(digits($("agH").value)||"0",10)*60+parseInt(digits($("agM").value)||"0",10);
   document.querySelectorAll("#agQuick [data-qd]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.qd===m)));}
