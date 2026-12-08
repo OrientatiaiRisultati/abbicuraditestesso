@@ -716,7 +716,7 @@ $("welDone").addEventListener("click",()=>{
 });
 
 /* ======================= Condividi ======================= */
-const SITE_URL="https://abbicuraditestesso.it/auditor-tools/";
+const SITE_URL="https://abbicuraditestesso.it/auditor";
 async function copyText(txt,el,msg){try{await navigator.clipboard.writeText(txt);toast(msg);}
   catch(_){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}}
 $("shareBtn").addEventListener("click",async()=>{
