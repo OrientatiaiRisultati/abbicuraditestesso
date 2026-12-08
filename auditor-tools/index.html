@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Auditor Tools · Calcolatori della seduta</title>
-<meta name="description" content="Auditor Tools: Body Motion e TA netto, calcolatrice, somma dei tempi, intervalli orari e statistiche delle ore di auditing. Gratuita, sul telefono, anche senza internet.">
+<title>Auditor Tools · Tutti i calcoli dell'auditor in un'unica app</title>
+<meta name="description" content="Auditor Tools: Body Motion e TA netto, tempi e intervalli, agenda delle sedute con i PC e statistiche delle ore di auditing. Gratuita, sul telefono, anche senza internet.">
 <meta name="theme-color" content="#f2f4f8">
 <link rel="icon" type="image/png" sizes="32x32" href="app/favicon-32.png">
 <link rel="apple-touch-icon" href="app/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Auditor Tools">
-<meta property="og:title" content="Auditor Tools · Calcolatori della seduta">
-<meta property="og:description" content="Body Motion, TA netto, tempi, intervalli e statistiche delle ore di auditing. Gratuita, installabile sul telefono.">
+<meta property="og:title" content="Auditor Tools · Tutti i calcoli dell'auditor in un'unica app">
+<meta property="og:description" content="Body Motion, TA netto, tempi, intervalli, agenda dei PC e statistiche delle ore di auditing. Gratuita, sul telefono.">
 <meta property="og:url" content="https://abbicuraditestesso.it/auditor-tools/">
 <meta property="og:image" content="https://abbicuraditestesso.it/auditor-tools/app/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 @font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(app/fonts/sora-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(app/fonts/sora-latin-700-normal.woff2) format("woff2")}
 /* Pagina di presentazione: testata, titolo con tre telefoni, cosa fa, come si inizia, promessa sui dati, modulo, piè di pagina */
-:root{--bg:#f2f4f8;--surface:#fff;--soft:#f6f7fa;--fg:#1c1f24;--muted:#5c626b;--line:#d9dee8;--ta:#1f4fa8;--calc:#0f7a62;--dur:#b5571f;--int:#6b43b8;--stats:#1d3a52;--set:#2b323d;--ok:#e1f2ea;
+:root{--bg:#f2f4f8;--surface:#fff;--soft:#f6f7fa;--fg:#1c1f24;--muted:#5c626b;--line:#d9dee8;--ta:#1f4fa8;--calc:#0f7a62;--dur:#b5571f;--int:#6b43b8;--ag:#a3335f;--stats:#1d3a52;--set:#2b323d;--ok:#e1f2ea;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--logo:"Sora","Figtree",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55}
@@ -53,7 +53,7 @@ h1 span{color:var(--ta)}
 .ctarow small{font-size:15px;color:var(--muted)}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 26px;border-radius:14px;background:var(--stats);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:0;cursor:pointer;font-family:var(--body)}
 .phones{flex:1 1 460px;min-width:0;display:flex;justify-content:center;align-items:flex-end;padding:12px 0}
-.phones img{aspect-ratio:390/800;height:auto;background:#fff;border-style:solid;border-color:#1c1f24}
+.phones img{aspect-ratio:390/844;height:auto;background:#fff;border-style:solid;border-color:#1c1f24}
 .phones .side{width:min(200px,28vw);border-radius:26px;border-width:6px;box-shadow:0 18px 44px rgba(20,32,43,.18);margin-bottom:10px}
 .phones .l{transform:rotate(-6deg) translateX(28px)}
 .phones .r{transform:rotate(6deg) translateX(-28px)}
@@ -71,10 +71,10 @@ h2{font-family:var(--logo);font-size:clamp(1.8rem,4vw,36px);letter-spacing:-.02e
 .step{display:flex;gap:16px;align-items:flex-start}
 .step .num{width:44px;height:44px;flex:none;border-radius:50%;background:var(--stats);color:#fff;display:grid;place-items:center;font:700 19px var(--logo)}
 .step h3{margin-bottom:4px}
-.safe{display:flex;gap:16px;align-items:flex-start;background:var(--ok);border-radius:20px;padding:22px 24px}
-.safe svg{width:30px;height:30px;flex:none;color:var(--calc)}
-.safe b{display:block;font-size:19px;margin-bottom:4px}
-.safe p{margin:0;color:#2c3a34;font-size:16px;max-width:70ch}
+.safe{display:flex;gap:20px;align-items:center;background:var(--stats);color:#fff;border-radius:24px;padding:32px}
+.safe svg{width:48px;height:48px;flex:none;color:#fff}
+.safe b{display:block;font-family:var(--logo);font-size:24px;margin-bottom:6px}
+.safe p{margin:0;color:rgba(255,255,255,.84);font-size:17px;max-width:72ch}
 #registrati{padding-top:24px;padding-bottom:72px}
 .regbox{max-width:640px;margin:0 auto;background:var(--surface);border-radius:24px;padding:32px 28px;box-shadow:0 12px 34px rgba(20,32,43,.08)}
 .regbox h2{margin:0 0 8px;font-size:32px}
@@ -100,6 +100,35 @@ footer{background:#1c1f24;color:#e8ecf1;padding-block:28px}
 footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:15px}
 footer a{color:#e8ecf1}
 [hidden]{display:none!important}
+.cta2{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:17px;text-decoration:none}
+.sub2{margin:-16px 0 28px;font-size:19px;color:#4a5059;max-width:60ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.col>div:first-child{display:flex;align-items:baseline;gap:10px}
+.col .n{font:700 18px "JetBrains Mono",ui-monospace,monospace}
+.col h3{margin:0;font-family:var(--logo);font-size:23px}
+.card{background:var(--soft);border-radius:18px;padding:20px;display:flex;gap:16px;align-items:flex-start}
+.card i{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff}
+.card i svg{width:25px;height:25px}
+.card h4{margin:0 0 4px;font-family:var(--logo);font-size:18px}
+.card p{margin:0;font-size:16px;color:var(--muted)}
+.ag{display:flex;flex-wrap:wrap;align-items:center;gap:56px}
+.agph{flex:0 1 500px;min-width:0;display:flex;justify-content:center;gap:20px;align-items:flex-start}
+.agph img{width:min(230px,40vw);aspect-ratio:390/844;height:auto;border:7px solid #1c1f24;border-radius:32px;box-shadow:0 22px 48px rgba(20,32,43,.2);background:#fff}
+.agph img+img{margin-top:56px}
+.agtx{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.agtx h2{margin:0}
+.kick{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ag)}
+.agtx p{margin:0;font-size:19px;color:#4a5059}
+.agtx ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.agtx li{display:flex;gap:12px;align-items:flex-start}
+.agtx li svg{width:24px;height:24px;flex:none;color:var(--ag);margin-top:2px}
+.steps4{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+.steps4 li{background:var(--soft);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.steps4 .n{font:700 21px "JetBrains Mono",ui-monospace,monospace;color:var(--ta)}
+.steps4 li:last-child .n{color:var(--ag)}
+.steps4 b{font-size:18px}
+.steps4 span{color:var(--muted);font-size:16px}
 @media (max-width:560px){.phones .side{width:30vw}.phones .c{width:36vw}.phones .l{transform:rotate(-6deg) translateX(18px)}.phones .r{transform:rotate(6deg) translateX(-18px)}}
 </style>
 </head>
@@ -114,25 +143,43 @@ footer a{color:#e8ecf1}
     <div class="badge" data-t="badge"></div>
     <h1 data-h="h1"></h1>
     <p class="lead" data-t="lead"></p>
-    <div class="ctarow"><a class="cta" href="#registrati" id="ctaTop" data-t="cta"></a><small>Italiano · English · Español · Русский</small></div>
+    <div class="ctarow"><a class="cta" href="#registrati" id="ctaTop" data-t="cta"></a><a class="cta2" href="#come" data-t="cta2"></a></div>
+    <small style="font-size:15px;color:var(--muted)">Italiano · English · Español · Русский</small>
   </div>
   <div class="phones" aria-label="Schermate">
-    <img class="side l" src="img/ta-it.webp" data-shot="ta" alt="" width="390" height="800" data-alt="altTa">
-    <img class="c" src="img/home-it.webp" data-shot="home" alt="" width="390" height="800" data-alt="altHome">
-    <img class="side r" src="img/stats-it.webp" data-shot="stats" alt="" width="390" height="800" data-alt="altStats">
+    <img class="side l" src="img/ta-it.webp" data-shot="ta" alt="" width="390" height="844" data-alt="altTa">
+    <img class="c" src="img/home-it.webp" data-shot="home" alt="" width="390" height="844" data-alt="altHome">
+    <img class="side r" src="img/stats-it.webp" data-shot="stats" alt="" width="390" height="844" data-alt="altStats">
   </div>
 </div></div>
 
-<section class="gut white"><div class="in">
-  <h2 data-t="featT"></h2>
-  <div class="feats" id="feats"></div>
+<section class="gut white" id="come"><div class="in">
+  <h2 data-t="comeT"></h2>
+  <p class="sub2" data-t="comeB"></p>
+  <div class="cols" id="cols"></div>
 </div></section>
 
-<section class="gut"><div class="in">
-  <h2 data-t="howT"></h2>
-  <div class="steps3" id="how"></div>
-  <div class="safe"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V4.7l6-2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 10l2 2 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<section class="gut" id="agenda"><div class="in ag">
+  <div class="agph">
+    <img src="img/agenda-it.webp" data-shot="agenda" alt="" width="390" height="844" data-alt="altAg" loading="lazy">
+    <img src="img/appt-it.webp" data-shot="appt" alt="" width="390" height="844" data-alt="altAp" loading="lazy">
+  </div>
+  <div class="agtx">
+    <span class="kick" data-t="agK"></span>
+    <h2 data-t="agT"></h2>
+    <p data-t="agB"></p>
+    <ul id="agL"></ul>
+  </div>
+</div></section>
+
+<section class="gut" style="padding-top:0"><div class="in">
+  <div class="safe"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V4.7l6-2.2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.2 10l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b data-t="safeT"></b><p data-t="safeB"></p></div></div>
+</div></section>
+
+<section class="gut white"><div class="in">
+  <h2 data-t="howT"></h2>
+  <ol class="steps4" id="how"></ol>
 </div></section>
 
 <section class="gut" id="registrati"><div class="in">
@@ -183,8 +230,14 @@ const ICON={
  dur:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  int:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  stats:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ ok:'<path d="M4 12.5l5 5 11-11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+ pcs:'<circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.5 6.5a3 3 0 0 1 0 5.6M17.5 14.5c1.6.6 2.7 2.2 3 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ ag:'<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ tg:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ week:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>',
  lang:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
-const COL={ta:"var(--ta)",calc:"var(--calc)",dur:"var(--dur)",int:"var(--int)",stats:"var(--stats)",lang:"var(--set)"};
+const COL={ta:"var(--ta)",calc:"var(--calc)",dur:"var(--dur)",int:"var(--int)",stats:"var(--int)",lang:"var(--set)",ok:"var(--stats)",pcs:"var(--stats)",ag:"var(--ag)",tg:"var(--calc)",week:"var(--muted)"};
+const COLN=["var(--ta)","var(--stats)","var(--int)"];
 const PRIV="/privacy/";
 const L={
  it:{badge:"Gratuita · per auditor",h1:"I calcoli della seduta, <span>in tasca.</span>",lead:"Body Motion e TA netto, tempi, intervalli e le statistiche delle tue ore di auditing. Sul telefono, anche senza internet.",howT:"Come si inizia",how:[["Registrati", "Nome, cognome ed email. Ti arriva un'email per confermare."], ["Installala", "Apri l'app e tocca «Installa»: compare tra le app del telefono."], ["Usala in seduta", "Scegli lingua, inizio della settimana e chi audisci. Fatto."]],
@@ -232,6 +285,8 @@ const L={
   open:"Открыть Auditor Tools",steps:["Нажмите «Открыть Auditor Tools».","На главном экране приложения нажмите «Установить».","На iPhone: кнопка «Поделиться» в Safari, затем «На экран „Домой“»."],
   by:"Auditor Tools · проект Abbi Cura di Te Stesso",altHome:"Главный экран с четырьмя инструментами и статистикой",altTa:"Body Motion с расчётом чистого ТА",altStats:"Статистика недели с итогами по преклирам"}
 };
+const NEW={"it": {"badge": "Calcoli, sedute e statistiche · gratis", "h1": "Tutti i calcoli dell'auditor, <span>in un'unica app.</span>", "lead": "Body Motion, TA netto, tempi e intervalli: i conti li fa l'app. Salvi la seduta con un tocco e l'app tiene traccia delle tue ore per settimana, mese, anno e per ogni PC. Sul telefono, anche senza internet.", "cta2": "Come funziona", "comeT": "Dal calcolo alla statistica, senza cambiare app", "comeB": "Calcoli durante la seduta, la salvi con un tocco e le ore finiscono da sole nelle statistiche giuste.", "cols": [["Fa i calcoli", [["ta", "Body Motion e TA netto", "TA iniziale e finale, la virgola si mette da sola. Togli il Body Motion dal TA della seduta."], ["dur", "Tempi e intervalli", "Somma durate o orari di inizio e fine, anche oltre la mezzanotte."], ["calc", "Calcolatrice", "Somme, sottrazioni e percentuali, sempre a portata."]]], ["Salva la seduta", [["ok", "Un tocco, dati già pronti", "Dai tempi o dagli intervalli: durata, data e ora sono già compilate. Scegli il PC."], ["pcs", "I miei PC", "Ogni PC ha il suo tipo, pubblico o staff: le ore vanno nel totale giusto."], ["ag", "Agenda delle sedute", "Fissi gli appuntamenti con i PC e, finita la seduta, la registri da lì."]]], ["Tiene traccia", [["stats", "Statistiche", "Ore per settimana, mese, anno e totale, separate per pubblico, staff e solo."], ["tg", "Obiettivo 12:30 per PC", "Per ogni PC le ore fatte in settimana, quelle in agenda e quanto manca."], ["week", "La tua settimana", "Scegli tu il giorno e l'ora in cui inizia la settimana di auditing."]]]], "agK": "Nuovo · PC scheduling", "agT": "La settimana dei tuoi PC, in un colpo d'occhio", "agB": "Fissi gli appuntamenti, vedi quante ore mancano a ogni PC e registri la seduta appena finita.", "agL": ["Scegli il PC con un tocco: pubblico o staff si impostano da soli.", "Durata proposta 2:00, con scelte rapide da 1:00 a 3:00 o a mano.", "Avviso se due appuntamenti si sovrappongono.", "«Seduta fatta»: la seduta entra nelle statistiche e nell'obiettivo 12:30."], "safeT": "Sedute, agenda e PC restano sul tuo telefono", "safeB": "Niente viene mandato al sito, a Google o ad altri. Nessuno vede i dati degli altri. Al sito servono solo nome, cognome ed email per registrare la tua copia.", "howT": "Come si inizia", "how": [["Registrati", "Nome, cognome ed email, qui sotto."], ["Conferma l'email", "Clicca il link che ti arriva: si apre la pagina per scaricare l'app."], ["Mettila nella Home", "Da Safari o Chrome: «Aggiungi alla schermata Home»."], ["Aggiungi i tuoi PC", "Nell'Agenda, poi fissa le prime sedute della settimana."]], "regT": "Registrati per scaricare l'app", "regB": "È gratis. Ti mandiamo un'email di conferma: dopo il clic puoi aprire Auditor Tools. Ti scriveremo solo per aggiornamenti e novità.", "by": "Auditor Tools · un progetto di Fabio Deriu per Abbi Cura di Te Stesso", "altTa": "Body Motion con il TA netto calcolato", "altHome": "La Home con tutti gli strumenti", "altStats": "Le statistiche della settimana per pubblico, staff e solo", "altAg": "L'Agenda con gli appuntamenti della settimana", "altAp": "Un appuntamento con PC, durata e nota"}, "en": {"badge": "Calculations, sessions and statistics · free", "h1": "All the auditor's calculations, <span>in one app.</span>", "lead": "Body Motion, net TA, times and intervals: the app does the maths. Save the session in one tap and the app keeps track of your hours by week, month, year and for each PC. On your phone, even offline.", "cta2": "How it works", "comeT": "From calculation to statistics, without switching apps", "comeB": "Calculate during the session, save it in one tap and the hours go into the right statistics by themselves.", "cols": [["Does the maths", [["ta", "Body Motion and net TA", "Start and end TA, the decimal point is added for you. Subtract the Body Motion from the session TA."], ["dur", "Times and intervals", "Add up durations or start and end times, even past midnight."], ["calc", "Calculator", "Sums, subtractions and percentages, always at hand."]]], ["Saves the session", [["ok", "One tap, details ready", "From times or intervals: duration, date and time are already filled in. Pick the PC."], ["pcs", "My PCs", "Each PC has its type, public or staff: the hours go into the right total."], ["ag", "Session schedule", "Book appointments with your PCs and, once the session is done, log it from there."]]], ["Keeps track", [["stats", "Statistics", "Hours per week, month, year and total, split into public, staff and solo."], ["tg", "12:30 target per PC", "For each PC the hours done this week, those scheduled and how much is left."], ["week", "Your week", "You choose the day and time your auditing week starts."]]]], "agK": "New · PC scheduling", "agT": "Your PCs' week at a glance", "agB": "Book appointments, see how many hours each PC still needs and log the session as soon as it ends.", "agL": ["Pick the PC in one tap: public or staff is set automatically.", "Suggested duration 2:00, with quick picks from 1:00 to 3:00 or typed by hand.", "A warning if two appointments overlap.", "“Session done”: the session goes into the statistics and the 12:30 target."], "safeT": "Sessions, schedule and PCs stay on your phone", "safeB": "Nothing is sent to the website, to Google or to anyone else. Nobody sees anyone else's data. The website only needs your name and email to register your copy.", "howT": "How to start", "how": [["Register", "Name and email, right below."], ["Confirm your email", "Click the link you receive: the page to download the app opens."], ["Add it to your Home screen", "From Safari or Chrome: “Add to Home Screen”."], ["Add your PCs", "In the Schedule, then book the first sessions of the week."]], "regT": "Register to download the app", "regB": "It's free. We send you a confirmation email: after the click you can open Auditor Tools. We will only write to you about updates and news.", "by": "Auditor Tools · a project by Fabio Deriu for Abbi Cura di Te Stesso", "altTa": "Body Motion with the net TA calculated", "altHome": "The home screen with all the tools", "altStats": "This week's statistics for public, staff and solo", "altAg": "The Schedule with this week's appointments", "altAp": "An appointment with PC, duration and note"}, "es": {"badge": "Cálculos, sesiones y estadísticas · gratis", "h1": "Todos los cálculos del auditor, <span>en una sola app.</span>", "lead": "Body Motion, TA neto, tiempos e intervalos: las cuentas las hace la app. Guardas la sesión con un toque y la app lleva el registro de tus horas por semana, mes, año y por cada PC. En el teléfono, también sin internet.", "cta2": "Cómo funciona", "comeT": "Del cálculo a la estadística, sin cambiar de app", "comeB": "Calculas durante la sesión, la guardas con un toque y las horas van solas a las estadísticas correctas.", "cols": [["Hace los cálculos", [["ta", "Body Motion y TA neto", "TA inicial y final, la coma se pone sola. Resta el Body Motion del TA de la sesión."], ["dur", "Tiempos e intervalos", "Suma duraciones u horas de inicio y fin, también pasada la medianoche."], ["calc", "Calculadora", "Sumas, restas y porcentajes, siempre a mano."]]], ["Guarda la sesión", [["ok", "Un toque, datos listos", "Desde tiempos o intervalos: duración, fecha y hora ya están puestas. Elige el PC."], ["pcs", "Mis PC", "Cada PC tiene su tipo, público o staff: las horas van al total correcto."], ["ag", "Agenda de sesiones", "Fijas las citas con los PC y, terminada la sesión, la registras desde ahí."]]], ["Lleva el registro", [["stats", "Estadísticas", "Horas por semana, mes, año y total, separadas en público, staff y solo."], ["tg", "Objetivo 12:30 por PC", "Para cada PC las horas hechas en la semana, las de la agenda y cuánto falta."], ["week", "Tu semana", "Tú eliges el día y la hora en que empieza tu semana de auditación."]]]], "agK": "Nuevo · agenda de los PC", "agT": "La semana de tus PC, de un vistazo", "agB": "Fijas las citas, ves cuántas horas le faltan a cada PC y registras la sesión recién terminada.", "agL": ["Elige el PC con un toque: público o staff se ponen solos.", "Duración propuesta 2:00, con opciones rápidas de 1:00 a 3:00 o a mano.", "Aviso si dos citas coinciden.", "«Sesión hecha»: la sesión entra en las estadísticas y en el objetivo 12:30."], "safeT": "Sesiones, agenda y PC se quedan en tu teléfono", "safeB": "No se envía nada al sitio, a Google ni a nadie. Nadie ve los datos de los demás. Al sitio solo le hacen falta tu nombre, apellido y email para registrar tu copia.", "howT": "Cómo empezar", "how": [["Regístrate", "Nombre, apellido y email, aquí abajo."], ["Confirma el email", "Haz clic en el enlace que te llega: se abre la página para descargar la app."], ["Ponla en la pantalla de inicio", "Desde Safari o Chrome: «Añadir a pantalla de inicio»."], ["Añade tus PC", "En la Agenda, luego fija las primeras sesiones de la semana."]], "regT": "Regístrate para descargar la app", "regB": "Es gratis. Te enviamos un email de confirmación: tras el clic puedes abrir Auditor Tools. Solo te escribiremos sobre actualizaciones y novedades.", "by": "Auditor Tools · un proyecto de Fabio Deriu para Abbi Cura di Te Stesso", "altTa": "Body Motion con el TA neto calculado", "altHome": "La pantalla inicial con todas las herramientas", "altStats": "Las estadísticas de la semana para público, staff y solo", "altAg": "La Agenda con las citas de la semana", "altAp": "Una cita con PC, duración y nota"}, "ru": {"badge": "Расчёты, сессии и статистика · бесплатно", "h1": "Все расчёты одитора <span>в одном приложении.</span>", "lead": "Body Motion, чистый ТА, время и интервалы: всё считает приложение. Сохраните сессию одним нажатием — приложение ведёт учёт ваших часов по неделям, месяцам, годам и по каждому преклиру. В телефоне, даже без интернета.", "cta2": "Как это работает", "comeT": "От расчёта до статистики — в одном приложении", "comeB": "Считаете во время сессии, сохраняете одним нажатием, и часы сами попадают в нужную статистику.", "cols": [["Считает", [["ta", "Body Motion и чистый ТА", "Начальный и конечный ТА, запятая ставится сама. Вычтите Body Motion из ТА сессии."], ["dur", "Время и интервалы", "Сумма длительностей или времени начала и конца, даже после полуночи."], ["calc", "Калькулятор", "Сложение, вычитание и проценты всегда под рукой."]]], ["Сохраняет сессию", [["ok", "Одно нажатие, всё заполнено", "Из времени или интервалов: длительность, дата и время уже заполнены. Выберите преклира."], ["pcs", "Мои преклиры", "У каждого преклира свой тип — публика или стафф: часы идут в нужный итог."], ["ag", "Расписание сессий", "Записывайте сессии с преклирами и после сессии вносите её прямо оттуда."]]], ["Ведёт учёт", [["stats", "Статистика", "Часы по неделям, месяцам, годам и всего, отдельно для публики, стаффа и соло."], ["tg", "Цель 12:30 на преклира", "Для каждого преклира: часы за неделю, запланированные часы и сколько осталось."], ["week", "Ваша неделя", "Вы сами выбираете день и время начала недели одитинга."]]]], "agK": "Новое · расписание преклиров", "agT": "Неделя ваших преклиров с первого взгляда", "agB": "Записывайте сессии, смотрите, сколько часов осталось каждому преклиру, и вносите сессию сразу после окончания.", "agL": ["Выберите преклира одним нажатием: публика или стафф ставятся сами.", "Длительность по умолчанию 2:00, быстрый выбор от 1:00 до 3:00 или вручную.", "Предупреждение, если две записи пересекаются.", "«Сессия проведена»: сессия попадает в статистику и в цель 12:30."], "safeT": "Сессии, расписание и преклиры остаются в вашем телефоне", "safeB": "Ничего не отправляется на сайт, в Google или кому-либо ещё. Никто не видит чужих данных. Сайту нужны только имя, фамилия и email, чтобы зарегистрировать вашу копию.", "howT": "Как начать", "how": [["Зарегистрируйтесь", "Имя, фамилия и email — ниже."], ["Подтвердите email", "Нажмите ссылку в письме: откроется страница для загрузки приложения."], ["Добавьте на главный экран", "В Safari или Chrome: «На экран „Домой“»."], ["Добавьте преклиров", "В Расписании, затем запишите первые сессии недели."]], "regT": "Зарегистрируйтесь, чтобы скачать приложение", "regB": "Это бесплатно. Мы отправим письмо для подтверждения: после нажатия можно открыть Auditor Tools. Мы будем писать только об обновлениях и новостях.", "by": "Auditor Tools · проект Fabio Deriu для Abbi Cura di Te Stesso", "altTa": "Body Motion с рассчитанным чистым ТА", "altHome": "Главный экран со всеми инструментами", "altStats": "Статистика недели для публики, стаффа и соло", "altAg": "Расписание с записями на неделю", "altAp": "Запись с преклиром, длительностью и заметкой"}};
+for(const l in NEW)Object.assign(L[l],NEW[l]);
 const LANGS=["it","en","es","ru"];
 const $=id=>document.getElementById(id);
 let lang=(()=>{try{const s=JSON.parse(localStorage.getItem("at-settings")||"{}");if(LANGS.includes(s.lang))return s.lang;}catch(e){}
@@ -244,9 +299,10 @@ function render(){
   document.querySelectorAll("[data-alt]").forEach(e=>e.alt=t[e.dataset.alt]);
   document.querySelectorAll("[data-shot]").forEach(e=>{const u=`img/${e.dataset.shot}-${lang}.webp`;if(!e.src.endsWith(u))e.src=u;});
   $("consent").innerHTML=t.consent;
-  $("feats").innerHTML=t.feats.map(([k,h,p])=>`<div class="feat"><i style="background:${COL[k]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICON[k]}</svg></i><h3>${h}</h3><p>${p}</p></div>`).join("");
+  $("cols").innerHTML=t.cols.map(([h,cards],i)=>`<div class="col"><div><span class="n" style="color:${COLN[i]}">0${i+1}</span><h3>${h}</h3></div>${cards.map(([k,a,b])=>`<div class="card"><i style="background:${COL[k]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICON[k]}</svg></i><div><h4>${a}</h4><p>${b}</p></div></div>`).join("")}</div>`).join("");
+  $("agL").innerHTML=t.agL.map(x=>`<li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${x}</span></li>`).join("");
   $("steps").innerHTML=t.steps.map(s=>`<li>${s}</li>`).join("");
-  $("how").innerHTML=t.how.map(([h,p],i)=>`<div class="step"><div class="num">${i+1}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join("");
+  $("how").innerHTML=t.how.map(([h,p],i)=>`<li><span class="n">0${i+1}</span><b>${h}</b><span>${p}</span></li>`).join("");
   showDone();
 }
 let justSent="",justConfirmed=false;
