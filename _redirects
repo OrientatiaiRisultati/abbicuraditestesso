@@ -4,3 +4,6 @@
 /v2/*   /pensa-meno/v2/:splat   301
 /v3/*   /pensa-meno/v3/:splat   301
 /privacy  /privacy/  301
+# Link breve per Auditor Tools (da condividere su WhatsApp e social)
+/auditor   /auditor-tools/   302
+/auditor/  /auditor-tools/   302
