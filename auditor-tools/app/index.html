@@ -311,6 +311,10 @@ button,input,select{font:inherit;color:inherit}
 .lang2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
 .field{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--muted)}
+/* Safari su iPhone dà a data e ora una larghezza minima fissa: le facciamo stare nella colonna */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.fields>*{min-width:0}
 .field select,.field input{height:50px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 12px;font-size:1rem;font-weight:500;color:var(--fg);width:100%;min-width:0}
 .mail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mail code{font-family:var(--mono);font-size:.9rem;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:6px 8px;user-select:all}
@@ -332,7 +336,7 @@ body.typing-form .sub{display:none}
 
 /* Fogli in sovrimpressione */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(10,15,22,.5);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;
+.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;overflow-x:hidden;background:var(--surface);border-radius:22px 22px 0 0;
   padding:20px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
 .sheet h2{margin:0;font-family:var(--logo);font-size:1.25rem}
 .sheet p{margin:0;color:var(--muted);font-size:.94rem}
