@@ -267,6 +267,17 @@ button,input,select{font:inherit;color:inherit}
 .appt.done{border-left-color:var(--x-calc);background:var(--sunk)}
 .sheet .btn.done{background:var(--c-calc);border-color:var(--c-calc);color:#fff}
 .sheet .isdone{background:var(--t-calc);color:var(--fg);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.qd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qd button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sunk);font:600 .9rem var(--mono);color:var(--fg);cursor:pointer}
+.qd button[aria-pressed="true"]{border-color:var(--x-ag);background:var(--t-ag);color:var(--x-ag)}
+.mypcs{gap:10px}
+.pcadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pcadd input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 12px;font-size:1rem;color:var(--fg);min-width:0}
+.pcadd .btn.primary{background:var(--c-ag);border-color:var(--c-ag)}
+.pcchips{display:flex;flex-wrap:wrap;gap:6px}
+.pcchips span{display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:0 4px 0 12px;border-radius:999px;background:var(--t-ag);color:var(--fg);font-weight:600;font-size:.9rem}
+.pcchips button{border:0;background:none;color:var(--muted);width:30px;height:30px;border-radius:99px;cursor:pointer;display:grid;place-items:center}
+.pcchips button svg{width:12px;height:12px}
 #agSheet .btn.primary{background:var(--c-ag);border-color:var(--c-ag)}
 #agSheet .types label:has(input:checked){border-color:var(--x-ag);background:var(--t-ag);color:var(--x-ag)}
 
@@ -445,6 +456,12 @@ body.typing .tabs{display:none}
       <button type="button" id="ag-next"><svg viewBox="0 0 20 20" fill="none"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="actions"><button class="btn primary wide" type="button" id="agAdd"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-t="agNew"></span></button></div>
     <div class="days" id="ag-days"></div>
+    <div class="sec-label" data-t="myPCs"></div>
+    <div class="panel mypcs"><p data-t="myPCsHint"></p>
+      <form class="pcadd" id="pcAddForm"><input id="pcNew" list="pcList" autocomplete="off" maxlength="60" enterkeyhint="done"><button class="btn primary" type="submit" data-t="addPC"></button></form>
+      <p class="warn" id="pcErr" hidden></p>
+      <div class="pcchips" id="pcChips"></div>
+    </div>
     <div id="agTgBlock"><div class="sec-label" id="ag-tg-h"></div><div class="pcs" id="ag-tg"></div></div>
   </div></main>
 </section>
@@ -540,7 +557,8 @@ body.typing .tabs{display:none}
       <label class="field"><span data-t="sesTime"></span><input type="time" id="agTime" required></label>
     </div>
     <div><div class="field" style="margin-bottom:6px"><span data-t="sesDur"></span></div>
-      <div class="dur"><input id="agH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="agM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div></div>
+      <div class="dur"><input id="agH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="agM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div>
+      <div class="qd" id="agQuick" role="group" data-al="quickDur"><button type="button" data-qd="60">1:00</button><button type="button" data-qd="90">1:30</button><button type="button" data-qd="120">2:00</button><button type="button" data-qd="150">2:30</button><button type="button" data-qd="180">3:00</button></div></div>
     <label class="field sesfield"><span data-t="agNote"></span><input id="agNote" autocomplete="off" maxlength="80"></label>
     <p class="isdone" id="agIsDone" data-t="agIsDone" hidden></p>
     <p class="warn" id="agErr" hidden></p>

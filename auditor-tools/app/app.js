@@ -287,8 +287,7 @@ function openSes(fromInt){
   sesFromInt=fromInt;const t=T();
   const roles=enabledRoles(),pick=roles.includes(S.lastRole)?S.lastRole:roles[0];
   $("sesTypes").innerHTML=roles.map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");
-  const names=[];sessions.slice().sort((a,b)=>b.t-a.t).forEach(s=>{if(s.pc&&!names.some(n=>n.toLowerCase()===s.pc.toLowerCase()))names.push(s.pc);});
-  $("pcList").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");
+  pcNames();
   $("sesPC").value="";$("sesPC").placeholder=t.pcPh;$("pcWrap").hidden=pick==="solo";
   const now=new Date();
   $("sesDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
@@ -316,7 +315,7 @@ $("sesForm").addEventListener("submit",e=>{
   const ts=new Date(y,(mo||1)-1,d||1,hh||0,mm||0).getTime();
   const r=(document.querySelector('input[name="sesRole"]:checked')||{}).value||enabledRoles()[0];
   const pc=r==="solo"?"":$("sesPC").value.trim().replace(/\s+/g," ").slice(0,60);
-  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc)ns.pc=pc;
+  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc);}
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   S.lastRole=r;saveS();
@@ -333,6 +332,7 @@ function pcWeek(s,e,cat){
   const g=new Map(),get=n=>{const k=pcKey(n);let o=g.get(k);if(!o){o={n,d:0,p:0,c:0};g.set(k,o);}return o;};
   sessions.filter(x=>x.pc&&x.r!=="solo"&&x.t>=s&&x.t<e&&(!cat||inCat(x,cat))).sort((a,b)=>b.t-a.t).forEach(x=>{const o=get(x.pc);o.d+=x.m;o.c++;});
   AG.filter(a=>a.pc&&a.r!=="solo"&&a.t>=s&&a.t<e&&!apDone(a)&&(!cat||inCat(a,cat))).forEach(a=>{get(a.pc).p+=a.m;});
+  PCS.forEach(n=>get(n));
   return [...g.values()].sort((a,b)=>(b.d+b.p)-(a.d+a.p)||a.n.localeCompare(b.n));
 }
 function tgHTML(list,withPlan){
@@ -355,6 +355,12 @@ function tgToast(pc,ts){
 /* ======================= Agenda (PC scheduling) ======================= */
 // Appuntamenti salvati solo su questo dispositivo: {id,t,m,r,pc,note,done}
 let AG=store.get("at-agenda",[]);if(!Array.isArray(AG))AG=[];
+// Elenco dei PC dell'auditor (anche quelli senza ore): solo su questo dispositivo
+let PCS=store.get("at-pcs",[]);if(!Array.isArray(PCS))PCS=[];
+const savePCS=()=>store.set("at-pcs",PCS);
+const cleanPC=v=>String(v||"").trim().replace(/\s+/g," ").slice(0,60);
+if(localStorage.getItem("at-pcs")===null){[...sessions,...AG].forEach(x=>{if(x.pc&&x.r!=="solo"&&!PCS.some(n=>n.toLowerCase()===x.pc.toLowerCase()))PCS.push(x.pc);});savePCS();}
+function rememberPC(n){n=cleanPC(n);if(n&&!PCS.some(x=>pcKey(x)===pcKey(n))){PCS.push(n);savePCS();}}
 const saveAG=()=>store.set("at-agenda",AG);
 const apDone=a=>!!(a.done&&sessions.some(s=>s.id===a.done));
 const AGS={off:0};
@@ -402,16 +408,27 @@ function renderAgenda(){
     html+="</div>";
   }
   $("ag-days").innerHTML=html;
+  renderPCS();
   const show=S.roles.public||S.roles.staff,tw=tgWeekOf(s),arr=show?pcWeek(tw.s,tw.e):[];
   $("agTgBlock").hidden=!arr.length;
   if(arr.length){$("ag-tg-h").textContent=t.tgTitle.replace("{t}",hm(tgMin()));$("ag-tg").innerHTML=tgHTML(arr,true);}
   agBand();
 }
+function renderPCS(){const t=T();$("pcNew").placeholder=t.addPCPh;
+  $("pcChips").innerHTML=PCS.slice().sort((a,b)=>a.localeCompare(b)).map(n=>`<span>${esc(n)}<button type="button" data-pcdel="${esc(n)}" aria-label="${esc(t.pcRemove)}: ${esc(n)}">${delIcon}</button></span>`).join("");}
+$("pcAddForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanPC($("pcNew").value),t=T();if(!n)return;
+  if(PCS.some(x=>pcKey(x)===pcKey(n))){$("pcErr").textContent=t.pcExists;$("pcErr").hidden=false;return;}
+  rememberPC(n);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(t.pcAdded);});
+$("pcNew").addEventListener("input",()=>{$("pcErr").hidden=true;});
+$("pcChips").addEventListener("click",e=>{const b=e.target.closest("[data-pcdel]");if(!b)return;
+  if(!b.classList.contains("arm")){b.classList.add("arm");b.style.color="var(--neg)";clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("arm");b.style.color="";},3000);return;}
+  PCS=PCS.filter(x=>pcKey(x)!==pcKey(b.dataset.pcdel));savePCS();renderAgenda();});
 $("ag-prev").addEventListener("click",()=>{AGS.off--;renderAgenda();});
 $("ag-next").addEventListener("click",()=>{AGS.off++;renderAgenda();});
 
 let agEditing=null,agWarned=false;
 function pcNames(){const names=[];
+  PCS.forEach(n=>names.push(n));
   [...sessions,...AG].slice().sort((a,b)=>b.t-a.t).forEach(s=>{if(s.pc&&!names.some(n=>pcKey(n)===pcKey(s.pc)))names.push(s.pc);});
   $("pcList").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");}
 function agSetRole(pick){
@@ -421,7 +438,7 @@ function agSetRole(pick){
 }
 function openAg(ap,dayStr){
   const t=T();agEditing=ap?ap.id:null;agWarned=false;pcNames();
-  const roles=enabledRoles(),pick=ap&&roles.includes(ap.r)?ap.r:(roles.includes(S.lastRole)?S.lastRole:roles.find(r=>r!=="solo")||roles[0]);
+  const roles=enabledRoles(),pick=ap&&roles.includes(ap.r)?ap.r:(roles.includes(S.lastRole)&&S.lastRole!=="solo"?S.lastRole:roles.find(r=>r!=="solo")||roles[0]);
   agSetRole(pick);
   $("ag-h").textContent=ap?t.agEdit:t.agNew;
   $("agPC").value=ap?ap.pc||"":"";$("agPC").placeholder=t.pcPh;$("agNote").value=ap?ap.note||"":"";$("agNote").placeholder=t.agNotePh;
@@ -430,17 +447,23 @@ function openAg(ap,dayStr){
   else{
     d=dayStr?new Date(dayStr+"T00:00"):new Date();
     const last=AG.slice().sort((a,b)=>b.id.localeCompare(a.id))[0];
-    m=last?last.m:150;startMin=last?(new Date(last.t).getHours()*60+new Date(last.t).getMinutes()):600;
+    m=120;startMin=last?(new Date(last.t).getHours()*60+new Date(last.t).getMinutes()):600;
     if(!dayStr){const n=new Date();if(dayStart(d).getTime()===dayStart(n).getTime()){startMin=Math.ceil((n.getHours()*60+n.getMinutes()+1)/30)*30;if(startMin>=1440)startMin=1410;}}
     if(AGS.off!==0&&!dayStr){d=agWeek().s;}
   }
   $("agDate").value=ymd(d);$("agTime").value=hhmm(startMin);
-  $("agH").value=Math.floor(m/60);$("agM").value=String(m%60).padStart(2,"0");
+  $("agH").value=Math.floor(m/60);$("agM").value=String(m%60).padStart(2,"0");agQuickMark();
   const dn=ap&&apDone(ap);
   $("agIsDone").hidden=!dn;$("agDoneBtn").hidden=!ap||dn;$("agDel").hidden=!ap;$("agDelConf").hidden=true;$("agErr").hidden=true;
   $("agSheet").hidden=false;
   setTimeout(()=>{if(!ap&&pick!=="solo")$("agPC").focus();},60);
 }
+function agQuickMark(){const m=parseInt(digits($("agH").value)||"0",10)*60+parseInt(digits($("agM").value)||"0",10);
+  document.querySelectorAll("#agQuick [data-qd]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.qd===m)));}
+$("agQuick").addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;const m=+b.dataset.qd;
+  $("agH").value=Math.floor(m/60);$("agM").value=String(m%60).padStart(2,"0");agQuickMark();});
+["agH","agM"].forEach(id=>$(id).addEventListener("input",agQuickMark));
+["agH","agM"].forEach(id=>$(id).addEventListener("focus",e=>e.target.select()));
 function agRead(){
   const t=T(),err=msg=>{$("agErr").textContent=msg;$("agErr").hidden=false;return null;};
   const r=(document.querySelector('input[name="agRole"]:checked')||{}).value||enabledRoles()[0];
@@ -456,7 +479,7 @@ function agRead(){
 function agStore(v){
   let ap=agEditing&&AG.find(a=>a.id===agEditing);
   if(ap)Object.assign(ap,v);else{ap=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},v);AG.push(ap);agEditing=ap.id;}
-  if(!ap.pc)delete ap.pc;if(!ap.note)delete ap.note;
+  if(!ap.pc)delete ap.pc;else rememberPC(ap.pc);if(!ap.note)delete ap.note;
   AG.sort((a,b)=>a.t-b.t);saveAG();if(v.r)S.lastRole=v.r,saveS();return ap;
 }
 function agAfter(){
