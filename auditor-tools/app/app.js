@@ -479,6 +479,11 @@ function openReg(){
   const t=T();$("regConsent").innerHTML=t.regConsentHTML;$("regErr").hidden=true;
   $("regSheet").hidden=false;setTimeout(()=>$("regFirst").focus(),60);
 }
+$("regAlready").addEventListener("click",()=>{
+  // Chi si è già registrato (dal sito, da un altro dispositivo o prima di installare l'app): nessun dato viene inviato.
+  if(!AT_REG.isDone())AT_REG.save({at:Date.now(),already:true});
+  $("regSheet").hidden=true;toast(T().regAlreadyDone);renderSettings();
+});
 $("regForm").addEventListener("submit",async e=>{
   e.preventDefault();const t=T(),err=$("regErr");
   const f=$("regFirst").value.trim(),l=$("regLast").value.trim(),m=$("regEmail").value.trim();
