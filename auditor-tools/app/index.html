@@ -285,6 +285,11 @@ button,input,select{font:inherit;color:inherit}
 .pcchips span{display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:0 4px 0 12px;border-radius:999px;background:var(--t-ag);color:var(--fg);font-weight:600;font-size:.9rem}
 .pcchips button{border:0;background:none;color:var(--muted);width:30px;height:30px;border-radius:99px;cursor:pointer;display:grid;place-items:center}
 .pcchips button svg{width:12px;height:12px}
+.pcchips button.rl{width:auto;height:28px;padding:0 8px;margin-left:6px;border-radius:99px;background:var(--surface);color:var(--x-ag);font:700 .7rem var(--body);letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--line)}
+.pcrole button[aria-pressed="true"]{background:var(--c-ag);color:#fff}
+.pickpc button small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1}
+.pickpc button{line-height:1.15;padding:4px 14px}
+.rolenote{margin:0 0 14px;border-color:var(--x-dur)}
 #agSheet .btn.primary{background:var(--c-ag);border-color:var(--c-ag)}
 #agSheet .types label:has(input:checked){border-color:var(--x-ag);background:var(--t-ag);color:var(--x-ag)}
 
@@ -461,17 +466,19 @@ body.typing .tabs{display:none}
   <div class="band gut" data-band="ag"></div>
   <main class="scroll gut"><div class="in wrap">
     <p class="sub" data-t="agSub"></p>
+    <div class="panel rolenote" id="agRoleNote" hidden><p data-t="agNeedRoles"></p><button class="btn wide" type="button" data-go="settings" data-t="openSettings"></button></div>
     <div class="per" style="margin-top:0"><button type="button" id="ag-prev"><svg viewBox="0 0 20 20" fill="none"><path d="M12.5 4l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="pl" id="ag-label"></div>
       <button type="button" id="ag-next"><svg viewBox="0 0 20 20" fill="none"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="actions"><button class="btn primary wide" type="button" id="agAdd"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-t="agNew"></span></button></div>
     <div class="days" id="ag-days"></div>
-    <div class="sec-label" data-t="myPCs"></div>
+    <div id="myPCsBlock"><div class="sec-label" data-t="myPCs"></div>
     <div class="panel mypcs"><p data-t="myPCsHint"></p>
+      <div class="seg pcrole" id="pcRole" role="group"></div>
       <form class="pcadd" id="pcAddForm"><input id="pcNew" list="pcList" autocomplete="off" maxlength="60" enterkeyhint="done"><button class="btn primary" type="submit" data-t="addPC"></button></form>
       <p class="warn" id="pcErr" hidden></p>
       <div class="pcchips" id="pcChips"></div>
-    </div>
+    </div></div>
     <div id="agTgBlock"><div class="sec-label" id="ag-tg-h"></div><div class="pcs" id="ag-tg"></div></div>
   </div></main>
 </section>

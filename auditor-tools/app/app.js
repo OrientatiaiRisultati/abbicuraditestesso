@@ -313,16 +313,18 @@ $("sesTypes").addEventListener("change",e=>{$("pcWrap").hidden=e.target.value===
 // PC come pulsanti da toccare: le liste a tendina sul telefono funzionano male
 function pcChips(boxId,inputId){
   const box=$(boxId),inp=$(inputId);if(!box)return;
-  const names=[];PCS.forEach(n=>names.push(n));
-  [...sessions,...AG].slice().sort((a,b)=>b.t-a.t).forEach(x=>{if(x.pc&&x.r!=="solo"&&!names.some(n=>pcKey(n)===pcKey(x.pc)))names.push(x.pc);});
-  const cur=pcKey(inp.value);
-  box.innerHTML=names.map(n=>`<button type="button" data-pick="${esc(n)}" aria-pressed="${pcKey(n)===cur}">${esc(n)}</button>`).join("");
+  const list=PCS.slice().sort((a,b)=>a.n.localeCompare(b.n)),cur=pcKey(inp.value),t=T(),many=S.roles.public&&S.roles.staff;
+  box.innerHTML=list.map(o=>`<button type="button" data-pick="${esc(o.n)}" data-role="${o.r}" aria-pressed="${pcKey(o.n)===cur}">${esc(o.n)}${many?`<small>${t.roles[o.r]}</small>`:""}</button>`).join("");
+  const names=list;
   box.hidden=!names.length;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;const box=b.parentElement,inp=$(box.dataset.for);
-  inp.value=b.dataset.pick;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));inp.dispatchEvent(new Event("input"));});
+  inp.value=b.dataset.pick;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));inp.dispatchEvent(new Event("input"));
+  // il tipo del PC (pubblico/staff) si imposta da solo
+  const rad=box.closest("form").querySelector(`input[type=radio][value="${b.dataset.role}"]`);if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}});
 ["sesPC","agPC"].forEach(id=>$(id).addEventListener("input",e=>{const box=document.querySelector(`[data-for="${id}"]`);if(!box)return;const k=pcKey(e.target.value);
-  box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(pcKey(x.dataset.pick)===k)));}));
+  box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(pcKey(x.dataset.pick)===k)));
+  const o=findPC(e.target.value);if(o&&e.isTrusted){const rad=box.closest("form").querySelector(`input[type=radio][value="${o.r}"]`);if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}}}));
 $("sesCancel").addEventListener("click",()=>{$("sesSheet").hidden=true;});
 $("sesSheet").addEventListener("click",e=>{if(e.target.id==="sesSheet")$("sesSheet").hidden=true;});
 $("sesForm").addEventListener("submit",e=>{
@@ -333,7 +335,7 @@ $("sesForm").addEventListener("submit",e=>{
   const ts=new Date(y,(mo||1)-1,d||1,hh||0,mm||0).getTime();
   const r=(document.querySelector('input[name="sesRole"]:checked')||{}).value||enabledRoles()[0];
   const pc=r==="solo"?"":$("sesPC").value.trim().replace(/\s+/g," ").slice(0,60);
-  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc);}
+  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc,r);}
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   S.lastRole=r;saveS();
@@ -345,13 +347,13 @@ $("sesForm").addEventListener("submit",e=>{
 
 /* ======================= Obiettivo settimanale per PC ======================= */
 const tgMin=()=>S.target>0?S.target:750;
-const pcKey=n=>String(n||"").trim().toLowerCase();
+const pcKey=n=>String(n&&n.n!==undefined?n.n:n||"").trim().toLowerCase();
 // Ore fatte (sedute) e in agenda (appuntamenti non ancora registrati) per PC, nella settimana [s,e)
 function pcWeek(s,e,cat){
   const g=new Map(),get=n=>{const k=pcKey(n);let o=g.get(k);if(!o){o={n,d:0,p:0,c:0};g.set(k,o);}return o;};
   sessions.filter(x=>x.pc&&x.r!=="solo"&&x.t>=s&&x.t<e&&(!cat||inCat(x,cat))).sort((a,b)=>b.t-a.t).forEach(x=>{const o=get(x.pc);o.d+=x.m;o.c++;});
   AG.filter(a=>a.pc&&a.r!=="solo"&&a.t>=s&&a.t<e&&!apDone(a)&&(!cat||inCat(a,cat))).forEach(a=>{get(a.pc).p+=a.m;});
-  PCS.forEach(n=>get(n));
+  PCS.forEach(o=>{if(!cat||inCat({r:o.r},cat))get(o.n);});
   return [...g.values()].sort((a,b)=>(b.d+b.p)-(a.d+a.p)||a.n.localeCompare(b.n));
 }
 function tgHTML(list,withPlan){
@@ -375,11 +377,17 @@ function tgToast(pc,ts){
 // Appuntamenti salvati solo su questo dispositivo: {id,t,m,r,pc,note,done}
 let AG=store.get("at-agenda",[]);if(!Array.isArray(AG))AG=[];
 // Elenco dei PC dell'auditor (anche quelli senza ore): solo su questo dispositivo
-let PCS=store.get("at-pcs",[]);if(!Array.isArray(PCS))PCS=[];
-const savePCS=()=>store.set("at-pcs",PCS);
+// Ogni PC ha il suo tipo (pubblico o staff), così le ore vanno nella statistica giusta: {n,r}
 const cleanPC=v=>String(v||"").trim().replace(/\s+/g," ").slice(0,60);
-if(localStorage.getItem("at-pcs")===null){[...sessions,...AG].forEach(x=>{if(x.pc&&x.r!=="solo"&&!PCS.some(n=>n.toLowerCase()===x.pc.toLowerCase()))PCS.push(x.pc);});savePCS();}
-function rememberPC(n){n=cleanPC(n);if(n&&!PCS.some(x=>pcKey(x)===pcKey(n))){PCS.push(n);savePCS();}}
+const lastRoleOf=n=>{const x=[...sessions,...AG].filter(y=>y.pc&&pcKey(y.pc)===pcKey(n)&&(y.r==="public"||y.r==="staff")).sort((a,b)=>b.t-a.t)[0];return x?x.r:null;};
+const defPCRole=()=>S.roles.public||!S.roles.staff?"public":"staff";
+let PCS=store.get("at-pcs",null);
+if(!Array.isArray(PCS)){PCS=[];[...sessions,...AG].forEach(x=>{if(x.pc&&x.r!=="solo"&&!PCS.some(o=>pcKey(o)===pcKey(x.pc)))PCS.push(x.pc);});}
+PCS=PCS.map(o=>typeof o==="string"?{n:o,r:lastRoleOf(o)||defPCRole()}:o).filter(o=>o&&o.n);
+const savePCS=()=>store.set("at-pcs",PCS);savePCS();
+const findPC=n=>PCS.find(o=>pcKey(o.n)===pcKey(n));
+function rememberPC(n,r){n=cleanPC(n);if(!n)return;const o=findPC(n),rr=r==="public"||r==="staff"?r:null;
+  if(!o)PCS.push({n,r:rr||defPCRole()});else if(rr)o.r=rr;savePCS();}
 const saveAG=()=>store.set("at-agenda",AG);
 const apDone=a=>!!(a.done&&sessions.some(s=>s.id===a.done));
 const AGS={off:0};
@@ -428,26 +436,34 @@ function renderAgenda(){
   }
   $("ag-days").innerHTML=html;
   renderPCS();
+  const noPC=!(S.roles.public||S.roles.staff);$("agRoleNote").hidden=!noPC;$("myPCsBlock").hidden=noPC;
   const show=S.roles.public||S.roles.staff,tw=tgWeekOf(s),arr=show?pcWeek(tw.s,tw.e):[];
   $("agTgBlock").hidden=!arr.length;
   if(arr.length){$("ag-tg-h").textContent=t.tgTitle.replace("{t}",hm(tgMin()));$("ag-tg").innerHTML=tgHTML(arr,true);}
   agBand();
 }
+let newPCRole=null;
 function renderPCS(){const t=T();$("pcNew").placeholder=t.addPCPh;
-  $("pcChips").innerHTML=PCS.slice().sort((a,b)=>a.localeCompare(b)).map(n=>`<span>${esc(n)}<button type="button" data-pcdel="${esc(n)}" aria-label="${esc(t.pcRemove)}: ${esc(n)}">${delIcon}</button></span>`).join("");}
+  const many=S.roles.public&&S.roles.staff;if(!many||!newPCRole)newPCRole=defPCRole();
+  $("pcRole").hidden=!many;
+  $("pcRole").innerHTML=["public","staff"].map(r=>`<button type="button" data-nr="${r}" aria-pressed="${newPCRole===r}">${t.roles[r]}</button>`).join("");
+  $("pcChips").innerHTML=PCS.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(o=>`<span>${esc(o.n)}${many?`<button type="button" class="rl" data-pcrole="${esc(o.n)}" aria-label="${esc(t.pcType)}: ${t.roles[o.r]}">${t.roles[o.r]}</button>`:""}<button type="button" data-pcdel="${esc(o.n)}" aria-label="${esc(t.pcRemove)}: ${esc(o.n)}">${delIcon}</button></span>`).join("");}
+$("pcRole").addEventListener("click",e=>{const b=e.target.closest("[data-nr]");if(!b)return;newPCRole=b.dataset.nr;renderPCS();});
 $("pcAddForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanPC($("pcNew").value),t=T();if(!n)return;
-  if(PCS.some(x=>pcKey(x)===pcKey(n))){$("pcErr").textContent=t.pcExists;$("pcErr").hidden=false;return;}
-  rememberPC(n);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(t.pcAdded);});
+  if(findPC(n)){$("pcErr").textContent=t.pcExists;$("pcErr").hidden=false;return;}
+  rememberPC(n,newPCRole);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(t.pcAdded);});
 $("pcNew").addEventListener("input",()=>{$("pcErr").hidden=true;});
-$("pcChips").addEventListener("click",e=>{const b=e.target.closest("[data-pcdel]");if(!b)return;
+$("pcChips").addEventListener("click",e=>{
+  const rb=e.target.closest("[data-pcrole]");if(rb){const o=findPC(rb.dataset.pcrole);if(o){o.r=o.r==="public"?"staff":"public";savePCS();renderAgenda();}return;}
+  const b=e.target.closest("[data-pcdel]");if(!b)return;
   if(!b.classList.contains("arm")){b.classList.add("arm");b.style.color="var(--neg)";clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("arm");b.style.color="";},3000);return;}
-  PCS=PCS.filter(x=>pcKey(x)!==pcKey(b.dataset.pcdel));savePCS();renderAgenda();});
+  PCS=PCS.filter(x=>pcKey(x.n)!==pcKey(b.dataset.pcdel));savePCS();renderAgenda();});
 $("ag-prev").addEventListener("click",()=>{AGS.off--;renderAgenda();});
 $("ag-next").addEventListener("click",()=>{AGS.off++;renderAgenda();});
 
 let agEditing=null,agWarned=false;
 function pcNames(){const names=[];
-  PCS.forEach(n=>names.push(n));
+  PCS.forEach(o=>names.push(o.n));
   [...sessions,...AG].slice().sort((a,b)=>b.t-a.t).forEach(s=>{if(s.pc&&!names.some(n=>pcKey(n)===pcKey(s.pc)))names.push(s.pc);});
   $("pcList").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");}
 function agSetRole(pick){
@@ -499,7 +515,7 @@ function agRead(){
 function agStore(v){
   let ap=agEditing&&AG.find(a=>a.id===agEditing);
   if(ap)Object.assign(ap,v);else{ap=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},v);AG.push(ap);agEditing=ap.id;}
-  if(!ap.pc)delete ap.pc;else rememberPC(ap.pc);if(!ap.note)delete ap.note;
+  if(!ap.pc)delete ap.pc;else rememberPC(ap.pc,ap.r);if(!ap.note)delete ap.note;
   AG.sort((a,b)=>a.t-b.t);saveAG();if(v.r)S.lastRole=v.r,saveS();return ap;
 }
 function agAfter(){
