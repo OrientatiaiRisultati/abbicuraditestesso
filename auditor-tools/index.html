@@ -174,7 +174,7 @@ footer a{color:#e8ecf1}
   <span><a href="/privacy/">Privacy policy</a> · <a href="mailto:contatti@fderiu.it">contatti@fderiu.it</a></span>
 </div></footer>
 
-<script src="app/reg.js?v=4"></script>
+<script src="app/reg.js?v=5"></script>
 <script>
 "use strict";
 const ICON={
@@ -250,6 +250,7 @@ function render(){
   showDone();
 }
 let justSent="",justConfirmed=false;
+{const q=new URLSearchParams(location.search).get("lang");if(LANGS.includes(q)){lang=q;saveLang();}}
 if(/[?&]confermato=1\b/.test(location.search)){AT_REG.confirm();justConfirmed=true;
   try{history.replaceState(null,"",location.pathname+"#registrati");}catch(_){}}
 function showDone(){
@@ -261,9 +262,8 @@ function showDone(){
   if(info&&!c){$("checkT").textContent=t.checkT;$("checkB").textContent=t.checkB(justSent);}
 }
 $("again").addEventListener("click",()=>{try{localStorage.removeItem(AT_REG.key);}catch(_){}justSent="";render();$("first").focus();});
-$("langs").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;lang=b.dataset.l;
-  try{const s=JSON.parse(localStorage.getItem("at-settings")||"{}");s.lang=lang;localStorage.setItem("at-settings",JSON.stringify(s));}catch(_){}
-  render();});
+function saveLang(){try{const s=JSON.parse(localStorage.getItem("at-settings")||"{}");s.lang=lang;localStorage.setItem("at-settings",JSON.stringify(s));}catch(_){}}
+$("langs").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;lang=b.dataset.l;saveLang();render();});
 $("reg").addEventListener("submit",async e=>{
   e.preventDefault();const t=L[lang],err=$("err");
   const f=$("first").value.trim(),l=$("last").value.trim(),m=$("email").value.trim();
@@ -272,7 +272,7 @@ $("reg").addEventListener("submit",async e=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return bad(t.badEmail);
   if(!$("ok").checked)return bad(t.needOk);
   err.hidden=true;const btn=$("btn");btn.disabled=true;btn.textContent=t.sending;
-  try{await AT_REG.send(f,l,m,lang);justSent=m;showDone();$("check").scrollIntoView({block:"center",behavior:"smooth"});}
+  try{await AT_REG.send(f,l,m,lang);saveLang();justSent=m;showDone();$("check").scrollIntoView({block:"center",behavior:"smooth"});}
   catch(_){bad(t.fail);}
   finally{btn.disabled=false;btn.textContent=t.btn;}
 });

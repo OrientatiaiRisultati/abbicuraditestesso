@@ -4,7 +4,14 @@
    solo su questo dispositivo e parte da sola alla prima apertura dopo il collegamento. */
 window.AT_REG={
   // Modulo Brevo "Auditor Tools – registrazioni" (lista #4, doppio opt-in)
-  action:"https://304efd88.sibforms.com/serve/MUIFABsPfpf6-c9l9WqXLknDrPHgyBIFk4kWuqfrZB3LlEZH3uwywJw-qpf8YbKJW5NeFCHFHOvpHDKXIssx5fHY2fMALSn94HS9DaXMTCErhzSFD5ZZ8eXgdYXtI5bP3QxTkWiJ5JXk9NoJeJQ7uNqJpq6LVTXt_Zw2Iraj3GQNEgN6VIFZlzTGdJBWl4gOIq9qBf_fureW5T_mqw==",
+  // Un modulo Brevo per lingua: email di conferma e pagina di arrivo nella lingua di chi si registra.
+  // Se manca il modulo di una lingua si usa quello italiano.
+  actions:{
+    it:"https://304efd88.sibforms.com/serve/MUIFABsPfpf6-c9l9WqXLknDrPHgyBIFk4kWuqfrZB3LlEZH3uwywJw-qpf8YbKJW5NeFCHFHOvpHDKXIssx5fHY2fMALSn94HS9DaXMTCErhzSFD5ZZ8eXgdYXtI5bP3QxTkWiJ5JXk9NoJeJQ7uNqJpq6LVTXt_Zw2Iraj3GQNEgN6VIFZlzTGdJBWl4gOIq9qBf_fureW5T_mqw==",
+    en:"",es:"",ru:""
+  },
+  get action(){return this.actions.it;},
+  actionFor(lang){return this.actions[lang]||this.actions.it;},
   fields:{first:"NOME",last:"COGNOME",email:"EMAIL"},
   key:"at-reg",
   isDone(){try{return !!JSON.parse(localStorage.getItem(this.key));}catch(e){return false;}},
@@ -14,7 +21,7 @@ window.AT_REG={
     const fd=new FormData();
     fd.append(this.fields.first,first);fd.append(this.fields.last,last);fd.append(this.fields.email,email);
     fd.append("email_address_check","");fd.append("locale",lang==="it"?"it":"en");fd.append("html_type","simple");
-    const url=this.action+(this.action.indexOf("?")<0?"?":"&")+"isAjax=1";
+    const a=this.actionFor(lang),url=a+(a.indexOf("?")<0?"?":"&")+"isAjax=1";
     await fetch(url,{method:"POST",body:fd,mode:"no-cors"});
   },
   async send(first,last,email,lang){
