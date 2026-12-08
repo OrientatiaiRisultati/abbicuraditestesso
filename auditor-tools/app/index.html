@@ -180,6 +180,8 @@ button,input,select{font:inherit;color:inherit}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{min-height:40px;border:0;border-radius:10px;background:none;font-weight:600;font-size:.88rem;color:var(--muted);cursor:pointer;padding:0 4px}
 .seg button[aria-pressed="true"]{background:var(--tc);color:#fff}
+.tmseg{margin-bottom:14px}
+.tmseg button{min-height:44px;font-size:.92rem}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.86rem;cursor:pointer;color:var(--fg)}
 .chips button[aria-pressed="true"]{background:var(--tt);border-color:var(--tx);color:var(--tx)}
@@ -307,11 +309,11 @@ button,input,select{font:inherit;color:inherit}
 
 /* Barra in basso */
 .tabs{flex:none;background:var(--surface);border-top:1px solid var(--line);padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-.tabs .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .tab{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 1px;border-radius:14px;
-  font:600 .66rem var(--body);cursor:pointer;min-height:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.tab span:last-child{max-width:100%;white-space:normal;line-height:1.1;text-align:center;overflow-wrap:anywhere;hyphens:auto}
-.tab svg{width:23px;height:23px}
+  font:600 .7rem var(--body);cursor:pointer;min-height:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tab span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tab svg{width:24px;height:24px}
 .tab[aria-selected="true"]{background:var(--tt);color:var(--tx);font-weight:700}
 body.typing .tabs{display:none}
 
@@ -346,7 +348,7 @@ body.typing .tabs{display:none}
 @media (max-width:370px){
   .c5{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 52px 26px;gap:6px}
   .c4{grid-template-columns:18px minmax(0,1.4fr) minmax(0,1fr) 26px;gap:6px}
-  .row input{font-size:1.1rem;height:48px}.diff{font-size:.95rem}.big{font-size:2.5rem}.tab{font-size:.6rem}
+  .row input{font-size:1.1rem;height:48px}.diff{font-size:.95rem}.big{font-size:2.5rem}.tab{font-size:.64rem}
   .card-tool .vv{font-size:1.1rem}.brand small{display:none}}
 </style>
 </head>
@@ -424,6 +426,7 @@ body.typing .tabs{display:none}
 <section class="view" data-view="dur" hidden>
   <div class="band gut" data-band="dur"></div>
   <main class="scroll gut"><div class="in wrap">
+    <div class="seg tmseg" data-tmseg role="group"></div>
     <p class="sub" data-t="durSub"></p>
     <div class="head c4"><span>#</span><span data-t="durIn"></span><span class="r" data-t="durOut"></span><span></span></div>
     <div class="rows" id="dur-rows"></div>
@@ -436,6 +439,7 @@ body.typing .tabs{display:none}
 <section class="view" data-view="int" hidden>
   <div class="band gut" data-band="int"></div>
   <main class="scroll gut"><div class="in wrap">
+    <div class="seg tmseg" data-tmseg role="group"></div>
     <p class="sub" data-t="intSub"></p>
     <div class="head c5"><span>#</span><span data-t="intFrom"></span><span data-t="intTo"></span><span class="r" data-t="intDur"></span><span></span></div>
     <div class="rows" id="int-rows"></div>

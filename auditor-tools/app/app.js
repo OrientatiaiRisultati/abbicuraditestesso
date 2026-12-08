@@ -35,10 +35,11 @@ const ICON={
  help:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ tm:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  ag:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 14.5h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
  back:'<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-const CVAR={ta:"--c-ta",calc:"--c-calc",dur:"--c-dur",int:"--c-int",ag:"--c-ag",stats:"--c-stats"};
+const CVAR={ta:"--c-ta",calc:"--c-calc",dur:"--c-dur",int:"--c-int",tm:"--c-dur",ag:"--c-ag",stats:"--c-stats"};
 const ROLE_COLOR={all:"var(--x-stats)",public:"var(--x-ta)",staff:"var(--x-dur)",solo:"var(--x-int)",comb:"var(--x-calc)"};
 
 /* ======================= Fasce in cima ======================= */
@@ -696,7 +697,7 @@ $("g-prev").addEventListener("click",()=>{if(gi===0)closeGuide();else{gi--;drawG
 $("g-next").addEventListener("click",()=>{if(gi===T().guide.length-1)closeGuide();else{gi++;drawGuide();}});
 
 /* ======================= Home e navigazione ======================= */
-const TOOL_LIST=["ta","calc","dur","int"],TAB_LIST=["ta","calc","dur","int","ag","stats"];
+const TOOL_LIST=["ta","calc","dur","int"],TAB_LIST=["ta","calc","tm","ag","stats"];
 function cardHTML(id,val){
   const t=T();
   return `<button class="card-tool" type="button" data-go="${id}"><span class="chip" style="background:var(${CVAR[id]})">${ICON[id]}</span>
@@ -718,7 +719,9 @@ function show(v){
   current=v;document.body.dataset.tool=v;
   document.querySelectorAll("[data-view]").forEach(p=>p.hidden=p.dataset.view!==v);
   $("tabbar").hidden=v==="home"||v==="settings";
-  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.go===v)));
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.go===v||(b.dataset.go==="tm"&&(v==="dur"||v==="int")))));
+  if(v==="dur"||v==="int"){if(S.lastTm!==v){S.lastTm=v;saveS();}
+    document.querySelectorAll("[data-tmseg] button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.go===v)));}
   const a=document.activeElement;if(a&&a.matches&&a.matches("input"))a.blur();
   if(v==="stats")renderStats();
   if(v==="ag"){renderAgenda();if(AGS.off===0)requestAnimationFrame(()=>{const d=document.querySelector(".day.today"),sc=document.querySelector('[data-view="ag"] .scroll');if(d&&sc)sc.scrollTop=Math.max(0,d.offsetTop-sc.offsetTop-8);});}
@@ -729,6 +732,7 @@ function show(v){
   keepTop();
 }
 function go(v){
+  if(v==="tm")v=S.lastTm==="int"?"int":"dur";
   if(v===current)return;
   if(v==="home"){if(history.state&&history.state.v&&history.state.v!=="home"){history.back();return;}show("home");return;}
   try{if(current==="home")history.pushState({v},"");else history.replaceState({v},"");}catch(_){}
@@ -765,6 +769,7 @@ function applyLang(){
   document.querySelectorAll("[data-al]").forEach(el=>el.setAttribute("aria-label",t[el.dataset.al]));
   document.querySelectorAll("[data-tips]").forEach(el=>{el.innerHTML=[...t[el.dataset.tips],t.saved].map(x=>`<p>${x}</p>`).join("");});
   buildBands();buildResets();buildTabs();
+  document.querySelectorAll("[data-tmseg]").forEach(el=>{el.innerHTML=["dur","int"].map(k=>`<button type="button" data-go="${k}" aria-pressed="${current===k}">${t.names[k]}</button>`).join("");});
   Object.values(TOOLS).forEach(x=>{x.render();x.update();});
   Calc.buildKeys();Calc.draw();statsBand();agBand();
   $("taSes").value=taFmt(taSesD);$("taSes").placeholder="0"+sep()+"00";renderNet();
