@@ -117,9 +117,9 @@ footer a{color:#e8ecf1}
     <div class="ctarow"><a class="cta" href="#registrati" id="ctaTop" data-t="cta"></a><small>Italiano · English · Español · Русский</small></div>
   </div>
   <div class="phones" aria-label="Schermate">
-    <img class="side l" src="img/ta.webp" alt="" width="390" height="800" data-alt="altTa">
-    <img class="c" src="img/home.webp" alt="" width="390" height="800" data-alt="altHome">
-    <img class="side r" src="img/stats.webp" alt="" width="390" height="800" data-alt="altStats">
+    <img class="side l" src="img/ta-it.webp" data-shot="ta" alt="" width="390" height="800" data-alt="altTa">
+    <img class="c" src="img/home-it.webp" data-shot="home" alt="" width="390" height="800" data-alt="altHome">
+    <img class="side r" src="img/stats-it.webp" data-shot="stats" alt="" width="390" height="800" data-alt="altStats">
   </div>
 </div></div>
 
@@ -242,6 +242,7 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
   document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=t[e.dataset.h]);
   document.querySelectorAll("[data-alt]").forEach(e=>e.alt=t[e.dataset.alt]);
+  document.querySelectorAll("[data-shot]").forEach(e=>{const u=`img/${e.dataset.shot}-${lang}.webp`;if(!e.src.endsWith(u))e.src=u;});
   $("consent").innerHTML=t.consent;
   $("feats").innerHTML=t.feats.map(([k,h,p])=>`<div class="feat"><i style="background:${COL[k]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICON[k]}</svg></i><h3>${h}</h3><p>${p}</p></div>`).join("");
   $("steps").innerHTML=t.steps.map(s=>`<li>${s}</li>`).join("");
