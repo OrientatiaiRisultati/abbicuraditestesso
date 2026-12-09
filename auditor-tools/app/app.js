@@ -702,7 +702,8 @@ $("setLang").addEventListener("change",e=>{if(e.target.name!=="lang")return;lang
 $("wkDay").addEventListener("change",e=>{S.weekDay=+e.target.value;saveS();renderSettings();statsBand();homeValues();});
 $("wkTime").addEventListener("change",e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.weekTime=e.target.value;saveS();renderSettings();statsBand();homeValues();}});
 $("setRoles").addEventListener("change",e=>{S.roles[e.target.value]=e.target.checked;saveS();$("roleWarn").hidden=true;
-  $("combPanel").hidden=!(S.roles.public&&S.roles.staff);$("tgPanel").hidden=!(S.roles.public||S.roles.staff);});
+  $("combPanel").hidden=!(S.roles.public&&S.roles.staff);$("tgPanel").hidden=!(S.roles.public||S.roles.staff);
+  buildTabs();renderHome();});
 $("setComb").addEventListener("change",e=>{S.comb=e.target.checked;saveS();});
 $("openGuide").addEventListener("click",()=>openGuide());
 $("copyMail").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(SUPPORT_EMAIL);toast(T().copied);}
@@ -733,9 +734,11 @@ let gi=0;
 const GICON=[["ta","ta"],["ta","ta"],["int","int"],["stats","stats"],["ag","ag"],["help","dur"]];
 function openGuide(){gi=0;drawGuide();$("guideSheet").hidden=false;setTimeout(()=>$("g-next").focus(),50);}
 function closeGuide(){$("guideSheet").hidden=true;S.guideAt=Date.now();saveS();}
+// Pagine della guida: senza Agenda (solo "Solo") salta quella dell'Agenda
+const guidePages=()=>T().guide.map((p,i)=>[p,GICON[i]]).filter(([,c])=>c[0]!=="ag"||agOn());
 function drawGuide(){
-  const t=T(),g=t.guide,[title,body]=g[gi];
-  const [ic,col]=GICON[gi];
+  const t=T(),G=guidePages(),g=G.map(x=>x[0]),[title,body]=g[gi];
+  const [ic,col]=G[gi][1];
   $("g-icon").innerHTML=ICON[ic];$("g-icon").style.background=`var(${CVAR[col]})`;
   $("g-h").textContent=title;
   let html=body.split("|").map(p=>`<p>${esc(p)}</p>`).join("");
@@ -748,7 +751,7 @@ function drawGuide(){
   $("g-next").textContent=gi===g.length-1?t.gDone:t.gNext;
 }
 $("g-prev").addEventListener("click",()=>{if(gi===0)closeGuide();else{gi--;drawGuide();}});
-$("g-next").addEventListener("click",()=>{if(gi===T().guide.length-1)closeGuide();else{gi++;drawGuide();}});
+$("g-next").addEventListener("click",()=>{if(gi===guidePages().length-1)closeGuide();else{gi++;drawGuide();}});
 
 /* ======================= Home e navigazione ======================= */
 const TOOL_LIST=["ta","calc","dur","int"],TAB_LIST=["ta","calc","tm","ag","stats"];
@@ -760,13 +763,17 @@ function cardHTML(id,val){
 }
 function renderHome(){
   $("homeTools").innerHTML=TOOL_LIST.map(id=>cardHTML(id,id==="calc"?null:(VAL[id]??""))).join("");
-  $("homeStats").innerHTML=cardHTML("ag",null)+cardHTML("stats",VAL.stats??"0:00");
+  $("homeStats").innerHTML=(agOn()?cardHTML("ag",null):"")+cardHTML("stats",VAL.stats??"0:00");
   agHomeDesc();
 }
 function homeValues(){["ta","dur","int","stats"].forEach(id=>{const e=$("home-v-"+id);if(e&&VAL[id]!=null)e.textContent=VAL[id];});}
+// L'Agenda serve solo a chi audisce PC (pubblico o staff): con solo "Solo" la togliamo
+const agOn=()=>!!(S.roles.public||S.roles.staff);
+const tabList=()=>TAB_LIST.filter(id=>id!=="ag"||agOn());
 function buildTabs(){
-  const t=T();
-  $("tabs").innerHTML=TAB_LIST.map(id=>`<button class="tab" role="tab" type="button" data-go="${id}" aria-selected="false" style="--tc:var(${CVAR[id]});--tt:var(${CVAR[id].replace("--c-","--t-")});--tx:var(${CVAR[id].replace("--c-","--x-")})"><span style="color:var(${CVAR[id].replace("--c-","--x-")})">${ICON[id]}</span><span>${t.short[id]}</span></button>`).join("");
+  const t=T(),list=tabList();
+  $("tabs").style.gridTemplateColumns=`repeat(${list.length},minmax(0,1fr))`;
+  $("tabs").innerHTML=list.map(id=>`<button class="tab" role="tab" type="button" data-go="${id}" aria-selected="false" style="--tc:var(${CVAR[id]});--tt:var(${CVAR[id].replace("--c-","--t-")});--tx:var(${CVAR[id].replace("--c-","--x-")})"><span style="color:var(${CVAR[id].replace("--c-","--x-")})">${ICON[id]}</span><span>${t.short[id]}</span></button>`).join("");
 }
 let current="home",pendingGuide=false;
 function show(v){
@@ -787,6 +794,7 @@ function show(v){
 }
 function go(v){
   if(v==="tm")v=S.lastTm==="int"?"int":"dur";
+  if(v==="ag"&&!agOn())v="home";
   if(v===current)return;
   if(v==="home"){if(history.state&&history.state.v&&history.state.v!=="home"){history.back();return;}show("home");return;}
   try{if(current==="home")history.pushState({v},"");else history.replaceState({v},"");}catch(_){}
