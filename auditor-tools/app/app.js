@@ -77,17 +77,18 @@ let fieldT=0;
 document.addEventListener("focusin",e=>{const el=e.target;if(!isField(el))return;
   document.body.classList.add("typing");document.body.classList.toggle("typing-form",!el.closest(".row"));
   if(el.closest(".row"))return;
-  clearTimeout(fieldT);fieldT=setTimeout(()=>{const box=el.closest(".sheet")||el.closest(".scroll");if(!box)return;
+  if(el.closest(".sheet"))return;
+  clearTimeout(fieldT);fieldT=setTimeout(()=>{const box=el.closest(".scroll");if(!box)return;
     const target=el.closest(".panel,.field,.pcadd,.netin")||el,br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();
     if(tr.top<br.top+8||tr.bottom>br.bottom-8)box.scrollTo({top:box.scrollTop+(tr.top-br.top)-12,behavior:"smooth"});keepTop();},320);});
 document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!isField(a))document.body.classList.remove("typing","typing-form");},80));
-// Dentro una finestra (seduta, appuntamento): il campo deve restare sopra la tastiera mentre si apre
-function sheetReveal(){const el=document.activeElement;if(!isField(el))return;const box=el.closest(".sheet");if(!box)return;
-  const target=el.closest(".dur,.field,.fields")||el,br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();
-  const want=box.scrollTop+(tr.top-br.top)-Math.min(80,box.clientHeight*.15);
-  if(tr.top<br.top+8||tr.bottom>br.bottom-8)box.scrollTop=Math.max(0,want);}
-document.addEventListener("focusin",e=>{if(!isField(e.target)||!e.target.closest(".sheet"))return;[60,320,650,1000].forEach(ms=>setTimeout(sheetReveal,ms));});
-if(window.visualViewport)visualViewport.addEventListener("resize",()=>{setTimeout(sheetReveal,30);});
+// Nei moduli a pagina intera: un solo spostamento, istantaneo, e solo se il campo finisce sotto la tastiera
+function sheetReveal(el){if(!isField(el)||document.activeElement!==el)return;const box=el.closest(".sheet");if(!box)return;
+  const vv=window.visualViewport,visBot=vv?vv.offsetTop+vv.height:innerHeight,bar=box.querySelector(".pagebar");
+  const topLim=(bar?bar.getBoundingClientRect().bottom:box.getBoundingClientRect().top)+8;
+  const target=el.closest(".dur,.field,.fields")||el,tr=target.getBoundingClientRect();
+  if(tr.bottom>visBot-12)box.scrollTop+=tr.bottom-(visBot-24);else if(tr.top<topLim)box.scrollTop-=topLim-tr.top+8;}
+let revT=0;document.addEventListener("focusin",e=>{if(!isField(e.target)||!e.target.closest(".sheet"))return;clearTimeout(revT);revT=setTimeout(()=>sheetReveal(e.target),450);});
 
 /* ======================= Strumenti a righe ======================= */
 function RowTool(cfg){
@@ -329,13 +330,13 @@ function openSes(src,editId){
     $("sesDate").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     $("sesTime").value=`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
     $("sesH").value=Math.floor(ed.m/60);$("sesM").value=String(ed.m%60).padStart(2,"0");$("sesPC").value=ed.pc||"";
-    sesAp=null;pcChips("sesPCChips","sesPC");$("sesSheet").hidden=false;$("sesForm").scrollTop=0;return;}
+    sesAp=null;pcChips("sesPCChips","sesPC");sesQuickMark();$("sesSheet").hidden=false;$("sesForm").scrollTop=0;return;}
   // Se oggi in agenda c'è un appuntamento non ancora registrato, proponi il suo PC (il più vicino all'ora di inizio)
   sesAp=null;const st0=new Date(now);st0.setHours(Math.floor(start/60)%24,start%60,0,0);
   const cand=AG.filter(a=>!apDone(a)&&a.pc&&dayStart(a.t).getTime()===dayStart(now).getTime()).sort((a,b)=>Math.abs(a.t-st0)-Math.abs(b.t-st0))[0];
   if(cand&&roles.includes(cand.r)){sesAp=cand.id;$("sesPC").value=cand.pc;sesSetRole(cand.r);}
   pcChips("sesPCChips","sesPC");
-  $("sesSheet").hidden=false;$("sesForm").scrollTop=0;
+  sesQuickMark();$("sesSheet").hidden=false;$("sesForm").scrollTop=0;
 }
 $("saveFromInt").addEventListener("click",()=>{if(intTotal>0)openSes("int");else toast(T().sesNoInt);});
 $("saveFromDur").addEventListener("click",()=>{if(durTotal>0)openSes("dur");else toast(T().sesNoDurRows);});
@@ -383,7 +384,7 @@ $("sesForm").addEventListener("submit",e=>{
   if(!sesFrom){
     // Inserimento manuale: il modulo resta aperto per la seduta successiva (stessa data, ora = fine della precedente)
     const nx=(hh||0)*60+(mm||0)+m;$("sesTime").value=`${String(Math.floor(nx/60)%24).padStart(2,"0")}:${String(nx%60).padStart(2,"0")}`;
-    $("sesH").value="";$("sesM").value="";$("sesPC").value="";sesAp=null;pcChips("sesPCChips","sesPC");$("sesErr").hidden=true;
+    $("sesH").value="";$("sesM").value="";sesQuickMark();$("sesPC").value="";sesAp=null;pcChips("sesPCChips","sesPC");$("sesErr").hidden=true;
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     $("sesOkT").textContent=okMsg;$("sesOkN").textContent=T().sesNext;$("sesOk").hidden=false;$("sesCancel").textContent=T().close;
     $("sesForm").scrollTop=0;return;}
@@ -554,7 +555,13 @@ function autoHours(hId,mId,after){
   m.addEventListener("input",e=>{if(e.inputType&&e.inputType.startsWith("delete"))return;
     let v=digits(m.value).slice(0,2);if(v.length===1&&+v>5)v="0"+v;m.value=v;if(v.length>=2){m.blur();if(after)after();}});
 }
-autoHours("sesH","sesM");autoHours("agH","agM",()=>agQuickMark());
+autoHours("sesH","sesM",()=>sesQuickMark());
+function sesQuickMark(){const m=parseInt(digits($("sesH").value)||"0",10)*60+parseInt(digits($("sesM").value)||"0",10);
+  document.querySelectorAll("#sesQuick [data-qd]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.qd===m)));}
+$("sesQuick").addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;const m=+b.dataset.qd;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  $("sesH").value=Math.floor(m/60);$("sesM").value=String(m%60).padStart(2,"0");sesQuickMark();$("sesOk").hidden=true;$("sesCancel").textContent=T().cancel;});
+["sesH","sesM"].forEach(id=>$(id).addEventListener("input",sesQuickMark));autoHours("agH","agM",()=>agQuickMark());
 function agQuickMark(){const m=parseInt(digits($("agH").value)||"0",10)*60+parseInt(digits($("agM").value)||"0",10);
   document.querySelectorAll("#agQuick [data-qd]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.qd===m)));}
 $("agQuick").addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;const m=+b.dataset.qd;

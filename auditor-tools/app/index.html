@@ -288,6 +288,7 @@ button,input,select{font:inherit;color:inherit}
 .qd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .qd button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sunk);font:600 .9rem var(--mono);color:var(--fg);cursor:pointer}
 .qd button[aria-pressed="true"]{border-color:var(--x-ag);background:var(--t-ag);color:var(--x-ag)}
+#sesQuick button[aria-pressed="true"]{border-color:var(--fg);background:var(--fg);color:var(--bg)}
 .mypcs{gap:10px}
 .pcadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .pcadd input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 12px;font-size:1rem;color:var(--fg);min-width:0}
@@ -343,8 +344,13 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 body.typing .tabs{display:none}
 body.typing-form .band-tot{display:none}
 /* Con la tastiera aperta la finestra occupa tutto lo spazio visibile e si può scorrere fino all'ultimo campo */
-body.typing .sheet-bg{align-items:stretch}
-body.typing .sheet{max-height:none;height:100%;border-radius:0;padding-bottom:45vh}
+/* Moduli seduta/appuntamento: pagina intera e ferma, non cambia forma quando si apre la tastiera */
+.sheet-bg:has(.sheet.page){align-items:stretch;background:var(--surface)}
+.sheet.page{max-height:none;height:100%;max-width:none;border-radius:0;box-shadow:none;padding-top:0;padding-bottom:50vh;overscroll-behavior:contain}
+.sheet.page>*{width:100%;max-width:560px;margin-inline:auto}
+.pagebar{position:sticky;top:0;z-index:3;background:var(--surface);display:grid;grid-template-columns:1fr 1.4fr;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line);flex:none}
+.sheet.page .okmsg{margin:0}
 body.typing-form .band{padding-bottom:12px}
 body.typing-form .sub{display:none}
 
@@ -567,7 +573,8 @@ body.typing-form .sub{display:none}
 
 <!-- Salva seduta -->
 <div class="sheet-bg" id="sesSheet" hidden>
-  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
+  <form class="sheet page" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
+    <div class="pagebar"><button class="btn" type="button" id="sesCancel" data-t="cancel"></button><button class="btn primary" type="submit" id="sesSaveBtn"></button></div>
     <h2 id="ses-h"></h2>
     <div class="okmsg" id="sesOk" role="status" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="sesOkT"></b><span id="sesOkN"></span></div></div>
     <div id="sesTypesWrap"><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
@@ -579,16 +586,17 @@ body.typing-form .sub{display:none}
       <label class="field"><span data-t="sesTime"></span><input type="time" id="sesTime" required></label>
     </div>
     <div><div class="field" style="margin-bottom:6px"><span data-t="sesDur"></span></div>
-      <div class="dur"><input id="sesH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="sesM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div></div>
+      <div class="dur"><input id="sesH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="sesM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div>
+      <div class="qd" id="sesQuick" role="group" data-al="quickDur"><button type="button" data-qd="60">1:00</button><button type="button" data-qd="75">1:15</button><button type="button" data-qd="90">1:30</button><button type="button" data-qd="120">2:00</button><button type="button" data-qd="150">2:30</button></div></div>
     <label class="chk" id="sesClearWrap"><input type="checkbox" id="sesClear" checked><span id="sesClearTxt"></span></label>
     <p class="warn" id="sesErr" hidden></p>
-    <div class="btns"><button class="btn" type="button" id="sesCancel" data-t="cancel"></button><button class="btn primary" type="submit" id="sesSaveBtn"></button></div>
   </form>
 </div>
 
 <!-- Appuntamento in agenda -->
 <div class="sheet-bg" id="agSheet" hidden>
-  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ag-h" id="agForm" novalidate>
+  <form class="sheet page" role="dialog" aria-modal="true" aria-labelledby="ag-h" id="agForm" novalidate>
+    <div class="pagebar"><button class="btn" type="button" id="agCancel" data-t="cancel"></button><button class="btn primary" type="submit" data-t="agSave"></button></div>
     <h2 id="ag-h"></h2>
     <div id="agTypesWrap"><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="agTypes"></div></div>
     <div id="agPCWrap"><label class="field sesfield"><span data-t="agPC"></span><input id="agPC" autocomplete="off" autocapitalize="words" maxlength="60"></label>
@@ -603,7 +611,6 @@ body.typing-form .sub{display:none}
     <label class="field sesfield"><span data-t="agNote"></span><input id="agNote" autocomplete="off" maxlength="80"></label>
     <p class="isdone" id="agIsDone" data-t="agIsDone" hidden></p>
     <p class="warn" id="agErr" hidden></p>
-    <div class="btns"><button class="btn" type="button" id="agCancel" data-t="cancel"></button><button class="btn primary" type="submit" data-t="agSave"></button></div>
     <button class="btn done wide" type="button" id="agDoneBtn"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="agDone"></span></button>
     <button class="btn danger" type="button" id="agDel" data-t="agDel"></button>
     <div class="confirm" id="agDelConf" hidden><span data-t="agDelQ"></span><button class="btn danger" type="button" id="agDelYes" data-t="agDelSure"></button><button class="btn small" type="button" id="agDelNo" data-t="cancel"></button></div>
