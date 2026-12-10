@@ -24,7 +24,7 @@ const pulse=el=>{el.classList.remove("pulse");void el.offsetWidth;el.classList.a
 const hm=m=>{m=Math.round(m);const s=m<0?"-":"";m=Math.abs(m);return s+Math.floor(m/60)+":"+String(m%60).padStart(2,"0");};
 const decH=m=>(m/60).toFixed(2).replace(".",sep());
 const altTxt=m=>{const t=T();return `${Math.floor(m/60)} ${t.hourShort} ${String(Math.round(m)%60).padStart(2,"0")} ${t.min} · ${decH(m)} ${t.hours}`;};
-function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,msg.length>40?3800:2200);}
+function toast(msg,ok){const t=$("toast");t.textContent=msg;t.classList.toggle("ok",!!ok);t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,msg.length>40?3800:2200);}
 
 const ICON={
  ta:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 0 1 17 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4-5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.7" fill="currentColor"/></svg>',
@@ -324,7 +324,7 @@ function openSes(src,editId){
   $("sesTime").value=`${String(Math.floor(start/60)%24).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
   $("sesH").value=m?Math.floor(m/60):"";$("sesM").value=m?String(m%60).padStart(2,"0"):"";
   $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;
-  $("ses-h").textContent=ed?t.sesEditT:t.sesTitle;$("sesSaveBtn").textContent=ed?t.sesEditSave:t.sesSave;
+  $("sesOk").hidden=true;$("sesCancel").textContent=t.cancel;$("ses-h").textContent=ed?t.sesEditT:t.sesTitle;$("sesSaveBtn").textContent=ed?t.sesEditSave:t.sesSave;
   if(ed){const d=new Date(ed.t);
     $("sesDate").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     $("sesTime").value=`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
@@ -359,6 +359,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if
   box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(pcKey(x.dataset.pick)===k)));
   const o=findPC(e.target.value);if(o&&e.isTrusted){const rad=box.closest("form").querySelector(`input[type=radio][value="${o.r}"]`);if(rad&&!rad.checked){rad.checked=true;rad.dispatchEvent(new Event("change",{bubbles:true}));}}}));
 $("sesCancel").addEventListener("click",()=>{$("sesSheet").hidden=true;});
+["sesH","sesM","sesPC"].forEach(id=>$(id).addEventListener("input",()=>{$("sesOk").hidden=true;$("sesCancel").textContent=T().cancel;}));
 $("sesSheet").addEventListener("click",e=>{if(e.target.id==="sesSheet")$("sesSheet").hidden=true;});
 $("sesForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -372,16 +373,24 @@ $("sesForm").addEventListener("submit",e=>{
   const old=sesEditing&&sessions.find(x=>x.id===sesEditing);
   if(old){old.t=ts;old.m=m;old.r=r;if(pc){old.pc=pc;rememberPC(pc,r);}else delete old.pc;
     sessions.sort((a,b)=>a.t-b.t);saveSessions();sesEditing=null;$("sesSheet").hidden=true;
-    toast(T().sesUpdated);statsBand();homeValues();if(current==="stats")renderStats();if(current==="ag")renderAgenda();return;}
+    toast(T().sesUpdated,1);statsBand();homeValues();if(current==="stats")renderStats();if(current==="ag")renderAgenda();return;}
   const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:Date.now(),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc,r);}
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   const ap=sesAp&&AG.find(a=>a.id===sesAp);if(ap&&pcKey(ap.pc)===pcKey(pc)&&dayStart(ap.t).getTime()===dayStart(ts).getTime()){ap.done=ns.id;saveAG();}
   S.lastRole=r;if(!sesFrom)S.lastManualDate=$("sesDate").value;saveS();
+  const okMsg=pc?tgToast(pc,ts):T().sesSaved;statsBand();homeValues();if(current==="stats")renderStats();
+  if(!sesFrom){
+    // Inserimento manuale: il modulo resta aperto per la seduta successiva (stessa data, ora = fine della precedente)
+    const nx=(hh||0)*60+(mm||0)+m;$("sesTime").value=`${String(Math.floor(nx/60)%24).padStart(2,"0")}:${String(nx%60).padStart(2,"0")}`;
+    $("sesH").value="";$("sesM").value="";$("sesPC").value="";sesAp=null;pcChips("sesPCChips","sesPC");$("sesErr").hidden=true;
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    $("sesOkT").textContent=okMsg;$("sesOkN").textContent=T().sesNext;$("sesOk").hidden=false;$("sesCancel").textContent=T().close;
+    $("sesForm").scrollTop=0;return;}
   $("sesSheet").hidden=true;
   if(sesFrom==="int"&&$("sesClear").checked)INT.reset(false);
   if(sesFrom==="dur"&&$("sesClear").checked)DUR.reset(false);
-  toast(pc?tgToast(pc,ts):T().sesSaved);statsBand();homeValues();if(current==="stats")renderStats();
+  toast(okMsg,1);
 });
 
 /* ======================= Obiettivo settimanale per PC ======================= */
@@ -492,7 +501,7 @@ $("pcRole").addEventListener("click",e=>{const b=e.target.closest("[data-nr]");i
 function ensureRole(r,quiet){if((r==="public"||r==="staff")&&!S.roles[r]){S.roles[r]=true;saveS();const m=T().roleOn.replace("{r}",T().roles[r]);if(!quiet)toast(m);return m;}return "";}
 $("pcAddForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanPC($("pcNew").value),t=T();if(!n)return;
   if(findPC(n)){$("pcErr").textContent=t.pcExists;$("pcErr").hidden=false;return;}
-  const on=ensureRole(newPCRole,true);rememberPC(n,newPCRole);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(on?t.pcAdded+" · "+on:t.pcAdded);});
+  const on=ensureRole(newPCRole,true);rememberPC(n,newPCRole);$("pcNew").value="";$("pcErr").hidden=true;$("pcNew").blur();renderAgenda();toast(on?t.pcAdded+" · "+on:t.pcAdded,1);});
 $("pcNew").addEventListener("input",()=>{$("pcErr").hidden=true;});
 $("pcChips").addEventListener("click",e=>{
   const rb=e.target.closest("[data-pcrole]");if(rb){const o=findPC(rb.dataset.pcrole);if(o){o.r=o.r==="public"?"staff":"public";ensureRole(o.r);savePCS();renderAgenda();}return;}
@@ -582,14 +591,14 @@ $("agForm").addEventListener("submit",e=>{
   e.preventDefault();const v=agRead();if(!v)return;
   const ov=AG.find(a=>a.id!==agEditing&&a.t<v.t+v.m*6e4&&v.t<a.t+a.m*6e4);
   if(ov&&!agWarned){agWarned=true;$("agErr").textContent=T().agOverlap.replace("{x}",`${ov.pc||T().roles.solo} ${fTime(ov.t)}–${fTime(ov.t+ov.m*6e4)}`);$("agErr").hidden=false;return;}
-  agStore(v);agAfter();toast(T().agSaved);
+  agStore(v);agAfter();toast(T().agSaved,1);
 });
 $("agDoneBtn").addEventListener("click",()=>{
   const v=agRead();if(!v)return;const ap=agStore(v);
   const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:Date.now(),t:ap.t,m:ap.m,r:ap.r||enabledRoles()[0]};if(ap.pc)ns.pc=ap.pc;
   sessions.push(ns);sessions.sort((a,b)=>a.t-b.t);saveSessions();
   ap.done=ns.id;saveAG();statsBand();agAfter();
-  toast(ap.pc?tgToast(ap.pc,ap.t):T().agLogged);
+  toast(ap.pc?tgToast(ap.pc,ap.t):T().agLogged,1);
 });
 $("agDel").addEventListener("click",()=>{$("agDel").hidden=true;$("agDelConf").hidden=false;});
 $("agDelNo").addEventListener("click",()=>{$("agDel").hidden=false;$("agDelConf").hidden=true;});

@@ -161,6 +161,11 @@ button,input,select{font:inherit;color:inherit}
 .tips kbd{font-family:var(--mono);font-size:.8rem;background:var(--sunk);border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--fg)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);
   padding:10px 16px;border-radius:12px;font-weight:600;font-size:.92rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.ok{background:#15803d;color:#fff}
+.okmsg{display:flex;gap:10px;align-items:flex-start;background:#15803d;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:.9rem;line-height:1.35}
+.okmsg svg{width:20px;height:20px;flex:none;margin-top:1px}
+.okmsg b{display:block}
+.okmsg span{opacity:.92}
 
 /* Calcolatrice */
 .calc{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-block:12px}
@@ -564,6 +569,7 @@ body.typing-form .sub{display:none}
 <div class="sheet-bg" id="sesSheet" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
     <h2 id="ses-h"></h2>
+    <div class="okmsg" id="sesOk" role="status" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="sesOkT"></b><span id="sesOkN"></span></div></div>
     <div id="sesTypesWrap"><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
     <div id="pcWrap"><label class="field sesfield"><span data-t="pcLabel"></span><input id="sesPC" autocomplete="off" autocapitalize="words" maxlength="60"></label>
       <div class="pickpc" id="sesPCChips" data-for="sesPC"></div></div>
