@@ -2,8 +2,8 @@
 /* ======================= Base ======================= */
 const SUPPORT_EMAIL="contatti@fderiu.it";
 const DONATE={paypal:"https://paypal.me/deriufabio",revolut:"https://revolut.me/fabio54qx"};
-const LANGS=["it","en","es","ru"],NAMES={it:"Italiano",en:"English",es:"Español",ru:"Русский"};
-const LOC={it:"it-IT",en:"en-GB",es:"es-ES",ru:"ru-RU"};
+const LANGS=["it","en","es","ru","hu"],NAMES={it:"Italiano",en:"English",es:"Español",ru:"Русский",hu:"Magyar"};
+const LOC={it:"it-IT",en:"en-GB",es:"es-ES",ru:"ru-RU",hu:"hu-HU"};
 const DAY=864e5,GUIDE_EVERY=30*DAY;
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},
@@ -714,6 +714,7 @@ function flag(l){
   const u="f"+(++fid),w='<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">';
   if(l==="it")return w+'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/></svg>';
   if(l==="es")return w+'<rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>';
+  if(l==="hu")return w+'<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ce2939"/><rect y="13.33" width="30" height="6.67" fill="#477050"/></svg>';
   if(l==="ru")return w+'<rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>';
   return '<svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true"><clipPath id="'+u+'"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#'+u+')" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>';
 }
