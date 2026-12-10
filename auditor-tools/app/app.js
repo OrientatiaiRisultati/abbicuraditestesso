@@ -754,6 +754,27 @@ $("setComb").addEventListener("change",e=>{S.comb=e.target.checked;saveS();});
 $("openGuide").addEventListener("click",()=>openGuide());
 $("copyMail").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(SUPPORT_EMAIL);toast(T().copied);}
   catch(_){const r=document.createRange();r.selectNodeContents($("mailAddr"));const s=getSelection();s.removeAllRanges();s.addRange(r);}});
+/* Copia dei dati: un file che resta all'utente (niente passa dal sito) */
+$("bkSave").addEventListener("click",async()=>{
+  const data={app:"auditor-tools",v:1,at:new Date().toISOString(),sessions,agenda:AG,pcs:PCS,settings:S};
+  const d=new Date(),name=`auditor-tools-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+  const txt=JSON.stringify(data),file=new File([txt],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});toast(T().bkDone,1);return;}}
+  catch(e){if(e&&e.name==="AbortError")return;}
+  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(T().bkDone,1);});
+$("bkLoad").addEventListener("click",()=>{$("bkFile").value="";$("bkFile").click();});
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  let d;try{d=JSON.parse(await f.text());}catch(_){toast(T().bkBad);return;}
+  if(!d||d.app!=="auditor-tools"||!Array.isArray(d.sessions)){toast(T().bkBad);return;}
+  // Unisce senza cancellare niente: aggiunge solo quello che manca
+  let ns=0,na=0;const sid=new Set(sessions.map(x=>x.id)),aid=new Set(AG.map(x=>x.id));
+  d.sessions.forEach(x=>{if(x&&x.id&&typeof x.t==="number"&&typeof x.m==="number"&&!sid.has(x.id)){sessions.push(x);sid.add(x.id);ns++;}});
+  (Array.isArray(d.agenda)?d.agenda:[]).forEach(x=>{if(x&&x.id&&typeof x.t==="number"&&!aid.has(x.id)){AG.push(x);aid.add(x.id);na++;}});
+  (Array.isArray(d.pcs)?d.pcs:[]).forEach(o=>{if(o&&o.n&&!PCS.some(p=>pcKey(p)===pcKey(o)))PCS.push({n:String(o.n).slice(0,60),r:o.r||defPCRole()});});
+  if(d.settings&&d.settings.roles&&typeof d.settings.roles==="object"){Object.keys(d.settings.roles).forEach(k=>{if(d.settings.roles[k]&&S.roles)S.roles[k]=true;});}
+  sessions.sort((a,b)=>a.t-b.t);saveSessions();saveAG();savePCS();saveS();
+  toast(T().bkLoaded.replace("{s}",ns).replace("{a}",na),1);
+  renderSettings();statsBand();homeValues();if(typeof applyLang==="function")applyLang();});
 $("delAll").addEventListener("click",()=>{$("delAll").hidden=true;$("delAllConf").hidden=false;});
 $("delAllNo").addEventListener("click",()=>{$("delAll").hidden=false;$("delAllConf").hidden=true;});
 $("delAllYes").addEventListener("click",()=>{sessions=[];saveSessions();renderSettings();statsBand();homeValues();toast(T().allDeleted);});
