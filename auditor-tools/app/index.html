@@ -100,7 +100,13 @@ button,input,select{font:inherit;color:inherit}
 .card-tool .vv{font-family:var(--mono);font-weight:700;font-size:1.3rem;white-space:nowrap}
 .card-tool .chev{width:20px;height:20px;flex:none;color:var(--muted)}
 .sec-label{margin:22px 2px 10px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.install-card{margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.warn-card{flex-wrap:wrap;border-color:var(--x-dur)!important;background:color-mix(in srgb,var(--x-dur) 9%,var(--surface))!important}
+.warn-card .wt{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.warn-card .wt span{font-size:.88rem;color:var(--muted);line-height:1.4}
+.warn-card .btn{margin-left:auto}
+.ses button.d{border:0;background:none;text-align:left;padding:4px 0;cursor:pointer;color:inherit;font:inherit}
+.ses button.d b::after{content:" ✎";color:var(--muted);font-weight:400;font-size:.8em}
+.install-card{margin:0 0 16px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .install-card span{flex:1 1 auto;font-size:.92rem;color:var(--muted)}
 
 /* Fascia colorata in cima agli strumenti */
@@ -399,16 +405,16 @@ body.typing-form .sub{display:none}
     <button class="icon-btn" type="button" data-go="settings" data-al="settings"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
   </div></header>
   <main class="scroll gut"><div class="in wrap" style="padding-top:12px">
+    <div class="install-card warn-card" id="installCard" role="alert" hidden>
+      <svg width="26" height="26" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="color:var(--x-dur);flex:none"><path d="M10 3l8 14H2L10 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8.5v4M10 14.6v.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <div class="wt"><b id="warnT"></b><span id="warnB"></span></div>
+      <button class="btn primary small" type="button" id="installBtn" style="background:var(--c-dur);border-color:var(--c-dur)"></button>
+    </div>
     <h2 data-t="homeTitle"></h2>
     <p class="lead" data-t="homeSub"></p>
     <div class="cards" id="homeTools"></div>
     <div class="sec-label" data-t="homeSes"></div>
     <div class="cards" id="homeStats"></div>
-    <div class="install-card" id="installCard" hidden>
-      <svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="color:var(--c-ta)"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-t="installTitle"></span>
-      <button class="btn primary small" type="button" id="installBtn" data-t="install" style="background:var(--c-ta);border-color:var(--c-ta)"></button>
-    </div>
   </div></main>
 </section>
 
@@ -557,7 +563,7 @@ body.typing-form .sub{display:none}
 <!-- Salva seduta -->
 <div class="sheet-bg" id="sesSheet" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
-    <h2 id="ses-h" data-t="sesTitle"></h2>
+    <h2 id="ses-h"></h2>
     <div id="sesTypesWrap"><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
     <div id="pcWrap"><label class="field sesfield"><span data-t="pcLabel"></span><input id="sesPC" autocomplete="off" autocapitalize="words" maxlength="60"></label>
       <div class="pickpc" id="sesPCChips" data-for="sesPC"></div></div>
@@ -570,7 +576,7 @@ body.typing-form .sub{display:none}
       <div class="dur"><input id="sesH" inputmode="numeric" aria-label="h"><span data-t="hShort"></span><input id="sesM" inputmode="numeric" aria-label="min"><span data-t="minShort"></span></div></div>
     <label class="chk" id="sesClearWrap"><input type="checkbox" id="sesClear" checked><span id="sesClearTxt"></span></label>
     <p class="warn" id="sesErr" hidden></p>
-    <div class="btns"><button class="btn" type="button" id="sesCancel" data-t="cancel"></button><button class="btn primary" type="submit" data-t="sesSave"></button></div>
+    <div class="btns"><button class="btn" type="button" id="sesCancel" data-t="cancel"></button><button class="btn primary" type="submit" id="sesSaveBtn"></button></div>
   </form>
 </div>
 

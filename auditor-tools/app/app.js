@@ -300,12 +300,15 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const sumMin=(list)=>list.reduce((a,s)=>a+s.m,0);
 const inCat=(s,cat)=>cat==="all"||(cat==="comb"?(s.r==="public"||s.r==="staff"):s.r===cat);
 
-let sesFrom=null,sesAp=null;
-function sesSetRole(pick){const t=T();$("sesTypesWrap").hidden=enabledRoles().length<2;$("sesTypes").innerHTML=enabledRoles().map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
-function openSes(src){
+let sesFrom=null,sesAp=null,sesEditing=null;
+const sesOrder=s=>s.c||parseInt(String(s.id||"").slice(0,8),36)||s.t;
+function sesSetRole(pick,extra){const t=T(),roles=enabledRoles();if(extra&&!roles.includes(extra))roles.push(extra);$("sesTypesWrap").hidden=roles.length<2;$("sesTypes").innerHTML=roles.map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
+function openSes(src,editId){
   sesFrom=src||null;const fromInt=src==="int";const t=T();
+  const ed=editId?sessions.find(x=>x.id===editId):null;sesEditing=ed?ed.id:null;
   const roles=enabledRoles();let pick=roles.includes(S.lastRole)&&S.lastRole!=="solo"?S.lastRole:(roles.find(r=>r!=="solo")||roles[0]);
-  sesSetRole(pick);
+  if(ed)pick=ed.r;
+  sesSetRole(pick,ed?ed.r:null);
   pcNames();
   $("sesPC").value="";$("sesPC").placeholder=t.pcPh;$("pcWrap").hidden=pick==="solo";
   const now=new Date();
@@ -321,6 +324,12 @@ function openSes(src){
   $("sesTime").value=`${String(Math.floor(start/60)%24).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
   $("sesH").value=m?Math.floor(m/60):"";$("sesM").value=m?String(m%60).padStart(2,"0"):"";
   $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;
+  $("ses-h").textContent=ed?t.sesEditT:t.sesTitle;$("sesSaveBtn").textContent=ed?t.sesEditSave:t.sesSave;
+  if(ed){const d=new Date(ed.t);
+    $("sesDate").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    $("sesTime").value=`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    $("sesH").value=Math.floor(ed.m/60);$("sesM").value=String(ed.m%60).padStart(2,"0");$("sesPC").value=ed.pc||"";
+    sesAp=null;pcChips("sesPCChips","sesPC");$("sesSheet").hidden=false;$("sesForm").scrollTop=0;return;}
   // Se oggi in agenda c'è un appuntamento non ancora registrato, proponi il suo PC (il più vicino all'ora di inizio)
   sesAp=null;const st0=new Date(now);st0.setHours(Math.floor(start/60)%24,start%60,0,0);
   const cand=AG.filter(a=>!apDone(a)&&a.pc&&dayStart(a.t).getTime()===dayStart(now).getTime()).sort((a,b)=>Math.abs(a.t-st0)-Math.abs(b.t-st0))[0];
@@ -360,7 +369,11 @@ $("sesForm").addEventListener("submit",e=>{
   const r=(document.querySelector('input[name="sesRole"]:checked')||{}).value||enabledRoles()[0];
   const pc=r==="solo"?"":$("sesPC").value.trim().replace(/\s+/g," ").slice(0,60);
   if(r!=="solo"&&!pc){$("sesErr").textContent=T().agNeedPC;$("sesErr").hidden=false;$("sesPC").focus();return;}
-  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc,r);}
+  const old=sesEditing&&sessions.find(x=>x.id===sesEditing);
+  if(old){old.t=ts;old.m=m;old.r=r;if(pc){old.pc=pc;rememberPC(pc,r);}else delete old.pc;
+    sessions.sort((a,b)=>a.t-b.t);saveSessions();sesEditing=null;$("sesSheet").hidden=true;
+    toast(T().sesUpdated);statsBand();homeValues();if(current==="stats")renderStats();if(current==="ag")renderAgenda();return;}
+  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:Date.now(),t:ts,m,r};if(pc){ns.pc=pc;rememberPC(pc,r);}
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   const ap=sesAp&&AG.find(a=>a.id===sesAp);if(ap&&pcKey(ap.pc)===pcKey(pc)&&dayStart(ap.t).getTime()===dayStart(ts).getTime()){ap.done=ns.id;saveAG();}
@@ -522,6 +535,17 @@ function openAg(ap,dayStr){
   $("agSheet").hidden=false;
   setTimeout(()=>{if(!ap&&pick!=="solo"&&$("agPCChips").hidden)$("agPC").focus();},60);
 }
+// Durata: dopo le ore passa da solo ai minuti (come nel Body Motion). "1" aspetta un attimo: potrebbe essere 10, 11, 12…
+function autoHours(hId,mId,after){
+  const h=$(hId),m=$(mId);let tm=0;
+  h.addEventListener("focus",()=>h.select());m.addEventListener("focus",()=>m.select());
+  h.addEventListener("input",e=>{clearTimeout(tm);if(e.inputType&&e.inputType.startsWith("delete"))return;
+    h.value=digits(h.value).slice(0,2);const v=h.value;if(!v)return;
+    if(v.length>=2||v!=="1")m.focus();else tm=setTimeout(()=>{if(document.activeElement===h)m.focus();},900);});
+  m.addEventListener("input",e=>{if(e.inputType&&e.inputType.startsWith("delete"))return;
+    let v=digits(m.value).slice(0,2);if(v.length===1&&+v>5)v="0"+v;m.value=v;if(v.length>=2){m.blur();if(after)after();}});
+}
+autoHours("sesH","sesM");autoHours("agH","agM",()=>agQuickMark());
 function agQuickMark(){const m=parseInt(digits($("agH").value)||"0",10)*60+parseInt(digits($("agM").value)||"0",10);
   document.querySelectorAll("#agQuick [data-qd]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.qd===m)));}
 $("agQuick").addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;const m=+b.dataset.qd;
@@ -562,7 +586,7 @@ $("agForm").addEventListener("submit",e=>{
 });
 $("agDoneBtn").addEventListener("click",()=>{
   const v=agRead();if(!v)return;const ap=agStore(v);
-  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:ap.t,m:ap.m,r:ap.r||enabledRoles()[0]};if(ap.pc)ns.pc=ap.pc;
+  const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:Date.now(),t:ap.t,m:ap.m,r:ap.r||enabledRoles()[0]};if(ap.pc)ns.pc=ap.pc;
   sessions.push(ns);sessions.sort((a,b)=>a.t-b.t);saveSessions();
   ap.done=ns.id;saveAG();statsBand();agAfter();
   toast(ap.pc?tgToast(ap.pc,ap.t):T().agLogged);
@@ -652,10 +676,11 @@ function renderStats(){
     $("st-pc").innerHTML=arr.length?arr.map(o=>`<div class="pc"><b>${esc(o.n)}</b><span>${plural(t.sesCount,o.c)}</span><span class="h">${hm(o.m)}</span></div>`).join("")
       :`<p class="empty">${t.noPC}</p>`;
   }
-  const list=inP.filter(s=>inCat(s,ST.cat)).sort((a,b)=>b.t-a.t).slice(0,60);
+  // Elenco nell'ordine in cui le sedute sono state inserite (la modifica non le sposta)
+  const list=inP.filter(s=>inCat(s,ST.cat)).sort((a,b)=>sesOrder(a)-sesOrder(b)).slice(-60);
   const fd=new Intl.DateTimeFormat(LOC[lang],{weekday:"short",day:"numeric",month:"short",year:ST.p==="a"||ST.p==="y"?"numeric":undefined});
   const ft=new Intl.DateTimeFormat(LOC[lang],{hour:"2-digit",minute:"2-digit"});
-  $("st-list").innerHTML=list.length?list.map(s=>`<div class="ses"><div class="d"><b>${fd.format(s.t)}</b><span>${ft.format(s.t)}${s.pc?" · "+esc(s.pc):""}</span></div>
+  $("st-list").innerHTML=list.length?list.map(s=>`<div class="ses"><button class="d" type="button" data-edit="${s.id}" aria-label="${esc(t.sesEditA)}: ${fd.format(s.t)}"><b>${fd.format(s.t)}</b><span>${ft.format(s.t)}${s.pc?" · "+esc(s.pc):""}</span></button>
     <span class="badge" style="background:color-mix(in srgb, ${ROLE_COLOR[s.r]} 16%, transparent);color:${ROLE_COLOR[s.r]}">${t.roles[s.r]}</span>
     <span class="h">${hm(s.m)}</span><button class="x" type="button" data-del="${s.id}" aria-label="${t.delS}">${delIcon.replace('aria-hidden="true"','aria-hidden="true" width="14" height="14"')}</button></div>`).join("")
     :`<p class="empty">${t.noSessions}</p>`;
@@ -665,6 +690,7 @@ $("st-chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");
 $("st-prev").addEventListener("click",()=>{ST.off--;renderStats();});
 $("st-next").addEventListener("click",()=>{if(ST.off<0){ST.off++;renderStats();}});
 $("st-list").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-edit]");if(ed){openSes(null,ed.dataset.edit);return;}
   const b=e.target.closest("[data-del]");if(!b)return;
   if(!b.classList.contains("arm")){document.querySelectorAll(".ses .x.arm").forEach(x=>{x.classList.remove("arm");x.innerHTML=delIcon;});
     b.classList.add("arm");b.textContent=T().delSure;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("arm");b.innerHTML=delIcon;},3500);return;}
@@ -821,10 +847,16 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){["sesSheet","insShe
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let deferred=null;
-if(!standalone&&isIOS)$("installCard").hidden=false;
+// Nel browser (non installata) i dati possono andare persi: avviso sempre visibile nella Home
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|GSA\/|Gmail|LinkedInApp|; wv\)/i.test(navigator.userAgent);
+function warnRender(){const t=T();$("warnT").textContent=t.warnT;$("warnB").textContent=inApp?t.warnInApp:t.warnB;
+  $("installBtn").textContent=inApp?t.copyLink:t.install;}
+if(!standalone){$("installCard").hidden=false;warnRender();}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)$("installCard").hidden=false;});
 window.addEventListener("appinstalled",()=>{$("installCard").hidden=true;deferred=null;});
 $("installBtn").addEventListener("click",async()=>{
+  if(inApp){copyText(location.origin+location.pathname,$("installBtn"),T().linkCopied);return;}
   if(deferred){deferred.prompt();try{await deferred.userChoice;}catch(_){}deferred=null;return;}
   const t=T();$("insSteps").innerHTML=(isIOS?t.insIOS:t.insOther).map(s=>`<li>${s}</li>`).join("");
   $("insSheet").hidden=false;$("insOk").focus();
@@ -835,6 +867,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventLis
 
 /* ======================= Lingua e avvio ======================= */
 function applyLang(){
+  if(!standalone)warnRender();
   const t=T();document.documentElement.lang=lang;
   document.querySelectorAll("[data-t]").forEach(el=>{const v=t[el.dataset.t];if(typeof v==="string")el.textContent=v;});
   document.querySelectorAll("[data-al]").forEach(el=>el.setAttribute("aria-label",t[el.dataset.al]));
