@@ -81,6 +81,13 @@ document.addEventListener("focusin",e=>{const el=e.target;if(!isField(el))return
     const target=el.closest(".panel,.field,.pcadd,.netin")||el,br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();
     if(tr.top<br.top+8||tr.bottom>br.bottom-8)box.scrollTo({top:box.scrollTop+(tr.top-br.top)-12,behavior:"smooth"});keepTop();},320);});
 document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!isField(a))document.body.classList.remove("typing","typing-form");},80));
+// Dentro una finestra (seduta, appuntamento): il campo deve restare sopra la tastiera mentre si apre
+function sheetReveal(){const el=document.activeElement;if(!isField(el))return;const box=el.closest(".sheet");if(!box)return;
+  const target=el.closest(".dur,.field,.fields")||el,br=box.getBoundingClientRect(),tr=target.getBoundingClientRect();
+  const want=box.scrollTop+(tr.top-br.top)-Math.min(80,box.clientHeight*.15);
+  if(tr.top<br.top+8||tr.bottom>br.bottom-8)box.scrollTop=Math.max(0,want);}
+document.addEventListener("focusin",e=>{if(!isField(e.target)||!e.target.closest(".sheet"))return;[60,320,650,1000].forEach(ms=>setTimeout(sheetReveal,ms));});
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{setTimeout(sheetReveal,30);});
 
 /* ======================= Strumenti a righe ======================= */
 function RowTool(cfg){
@@ -294,7 +301,7 @@ const sumMin=(list)=>list.reduce((a,s)=>a+s.m,0);
 const inCat=(s,cat)=>cat==="all"||(cat==="comb"?(s.r==="public"||s.r==="staff"):s.r===cat);
 
 let sesFrom=null,sesAp=null;
-function sesSetRole(pick){const t=T();$("sesTypes").innerHTML=enabledRoles().map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
+function sesSetRole(pick){const t=T();$("sesTypesWrap").hidden=enabledRoles().length<2;$("sesTypes").innerHTML=enabledRoles().map(r=>`<label><input type="radio" name="sesRole" value="${r}"${r===pick?" checked":""}>${t.roles[r]}</label>`).join("");$("pcWrap").hidden=pick==="solo";}
 function openSes(src){
   sesFrom=src||null;const fromInt=src==="int";const t=T();
   const roles=enabledRoles();let pick=roles.includes(S.lastRole)&&S.lastRole!=="solo"?S.lastRole:(roles.find(r=>r!=="solo")||roles[0]);
@@ -303,6 +310,8 @@ function openSes(src){
   $("sesPC").value="";$("sesPC").placeholder=t.pcPh;$("pcWrap").hidden=pick==="solo";
   const now=new Date();
   $("sesDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  // Seduta inserita a mano: riproponi la data dell'ultima inserita a mano, per caricarne tante dello stesso giorno
+  if(!src&&S.lastManualDate)$("sesDate").value=S.lastManualDate;
   let start=null,m=0;
   if(fromInt){
     INT.rows().forEach(r=>{const a=clockMin(r.a),b=clockMin(r.b);if(a==null||b==null||isNaN(a)||isNaN(b))return;if(start===null)start=a;let d=b-a;if(d<0)d+=1440;m+=d;});
@@ -355,7 +364,7 @@ $("sesForm").addEventListener("submit",e=>{
   sessions.push(ns);
   sessions.sort((a,b)=>a.t-b.t);saveSessions();
   const ap=sesAp&&AG.find(a=>a.id===sesAp);if(ap&&pcKey(ap.pc)===pcKey(pc)&&dayStart(ap.t).getTime()===dayStart(ts).getTime()){ap.done=ns.id;saveAG();}
-  S.lastRole=r;saveS();
+  S.lastRole=r;if(!sesFrom)S.lastManualDate=$("sesDate").value;saveS();
   $("sesSheet").hidden=true;
   if(sesFrom==="int"&&$("sesClear").checked)INT.reset(false);
   if(sesFrom==="dur"&&$("sesClear").checked)DUR.reset(false);

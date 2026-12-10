@@ -331,6 +331,9 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .tab[aria-selected="true"]{background:var(--tt);color:var(--tx);font-weight:700}
 body.typing .tabs{display:none}
 body.typing-form .band-tot{display:none}
+/* Con la tastiera aperta la finestra occupa tutto lo spazio visibile e si può scorrere fino all'ultimo campo */
+body.typing .sheet-bg{align-items:stretch}
+body.typing .sheet{max-height:none;height:100%;border-radius:0;padding-bottom:45vh}
 body.typing-form .band{padding-bottom:12px}
 body.typing-form .sub{display:none}
 
@@ -555,7 +558,7 @@ body.typing-form .sub{display:none}
 <div class="sheet-bg" id="sesSheet" hidden>
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="ses-h" id="sesForm">
     <h2 id="ses-h" data-t="sesTitle"></h2>
-    <div><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
+    <div id="sesTypesWrap"><div class="field" style="margin-bottom:6px"><span data-t="sesType"></span></div><div class="types" id="sesTypes"></div></div>
     <div id="pcWrap"><label class="field sesfield"><span data-t="pcLabel"></span><input id="sesPC" autocomplete="off" autocapitalize="words" maxlength="60"></label>
       <div class="pickpc" id="sesPCChips" data-for="sesPC"></div></div>
     <datalist id="pcList"></datalist>
