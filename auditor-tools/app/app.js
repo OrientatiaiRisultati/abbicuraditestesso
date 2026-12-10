@@ -321,7 +321,7 @@ function openSes(src,editId){
     INT.rows().forEach(r=>{const a=clockMin(r.a),b=clockMin(r.b);if(a==null||b==null||isNaN(a)||isNaN(b))return;if(start===null)start=a;let d=b-a;if(d<0)d+=1440;m+=d;});
   }
   if(src==="dur"){m=durTotal;start=now.getHours()*60+now.getMinutes()-m;if(start<0)start+=1440;}
-  if(start===null)start=now.getHours()*60+now.getMinutes();
+  if(start===null)start=src?now.getHours()*60+now.getMinutes():0; // inserita a mano: 00:00, la cambi solo se ti serve
   $("sesTime").value=`${String(Math.floor(start/60)%24).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
   $("sesH").value=m?Math.floor(m/60):"";$("sesM").value=m?String(m%60).padStart(2,"0"):"";
   $("sesClearWrap").hidden=!src;$("sesClearTxt").textContent=src==="dur"?t.sesClearDur:t.sesClear;$("sesErr").hidden=true;
@@ -383,7 +383,7 @@ $("sesForm").addEventListener("submit",e=>{
   const okMsg=pc?tgToast(pc,ts):T().sesSaved;statsBand();homeValues();if(current==="stats")renderStats();
   if(!sesFrom){
     // Inserimento manuale: il modulo resta aperto per la seduta successiva (stessa data, ora = fine della precedente)
-    const nx=(hh||0)*60+(mm||0)+m;$("sesTime").value=`${String(Math.floor(nx/60)%24).padStart(2,"0")}:${String(nx%60).padStart(2,"0")}`;
+    const nx=(hh||mm)?(hh||0)*60+(mm||0)+m:0;$("sesTime").value=`${String(Math.floor(nx/60)%24).padStart(2,"0")}:${String(nx%60).padStart(2,"0")}`;
     $("sesH").value="";$("sesM").value="";$("sesPC").value="";sesAp=null;pcChips("sesPCChips","sesPC");$("sesErr").hidden=true;
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     $("sesOkT").textContent=okMsg;$("sesOkN").textContent=T().sesNext;$("sesOk").hidden=false;$("sesCancel").textContent=T().close;
