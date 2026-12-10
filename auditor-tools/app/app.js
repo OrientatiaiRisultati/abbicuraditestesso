@@ -630,7 +630,7 @@ function period(){
   if(ST.p==="w"){const s=addDays(weekStart(now.getTime()),7*o),e=addDays(s,7);
     const f=new Intl.DateTimeFormat(L,{weekday:"short",day:"numeric",month:"short"});
     const m0=new Date(s);m0.setHours(0,0,0,0);const nd=S.weekTime==="00:00"?7:8,b=[];
-    for(let i=0;i<nd;i++){const a=addDays(m0,i),z=addDays(m0,i+1);b.push({a:i===0?s:a,e:i===nd-1?e:z,l:new Intl.DateTimeFormat(L,{weekday:"short"}).format(a).replace(".","")});}
+    for(let i=0;i<nd;i++){const a=addDays(m0,i),z=addDays(m0,i+1);b.push({a:i===0?s:a,e:i===nd-1?e:z,l:new Intl.DateTimeFormat(L,{weekday:"short"}).format(a).replace(".",""),l2:String(a.getDate())});}
     const lab=S.weekTime==="00:00"?`${f.format(s)} – ${f.format(addDays(e,-1))}`:`${f.format(s)} ${S.weekTime} → ${f.format(e)} ${S.weekTime}`;
     return {s,e,label:lab,b,cap:T().capWeek};}
   if(ST.p==="m"){const s=new Date(now.getFullYear(),now.getMonth()+o,1),e=new Date(s.getFullYear(),s.getMonth()+1,1);
@@ -644,7 +644,7 @@ function period(){
   return {s:new Date(0),e:new Date(8.64e15),label:T().allTime,b,cap:T().last12};
 }
 function chartSVG(b,color){
-  const W=340,H=170,L=34,B=22,Tp=12,cw=W-L-6,ch=H-B-Tp;
+  const two=b.some(x=>x.l2),W=340,H=two?184:170,L=34,B=two?36:22,Tp=12,cw=W-L-6,ch=H-B-Tp;
   const vals=b.map(x=>x.v/60),mx=Math.max(...vals,0);
   const steps=[1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100,150,200,300,500,1000];
   const top=steps.find(s=>s>=mx)||Math.ceil(mx);
@@ -655,7 +655,8 @@ function chartSVG(b,color){
   b.forEach((x,i)=>{const h=top?ch*(x.v/60)/top:0,cx=L+slot*i+slot/2;
     if(x.v>0)g+=`<rect x="${cx-bw/2}" y="${Tp+ch-h}" width="${bw}" height="${Math.max(h,1.5)}" rx="${Math.min(4,bw/3)}" style="fill:${color}"><title>${hm(x.v)}</title></rect>`;
     if(x.v>0&&b.length<=12&&h>0)g+=`<text x="${cx}" y="${Tp+ch-h-4}" text-anchor="middle" style="fill:var(--fg);font:600 9.5px var(--mono)">${hm(x.v)}</text>`;
-    if(x.l)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="fill:var(--muted);font:500 10px var(--body)">${esc(x.l)}</text>`;});
+    if(x.l)g+=`<text x="${cx}" y="${two?H-20:H-6}" text-anchor="middle" style="fill:var(--muted);font:500 10px var(--body)">${esc(x.l)}</text>`;
+    if(x.l2)g+=`<text x="${cx}" y="${H-5}" text-anchor="middle" style="fill:var(--fg);font:600 11px var(--mono)">${esc(x.l2)}</text>`;});
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T().names.stats)}">${g}</svg>`;
 }
 function renderStats(){
