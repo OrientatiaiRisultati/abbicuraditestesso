@@ -468,7 +468,8 @@ function renderAgenda(){
   const f=new Intl.DateTimeFormat(L,{day:"numeric",month:"short"});
   $("ag-label").textContent=`${f.format(s)} – ${f.format(addDays(e,-1))}`;
   $("ag-prev").setAttribute("aria-label",t.agPrevW);$("ag-next").setAttribute("aria-label",t.agNextW);
-  const fd=new Intl.DateTimeFormat(L,{weekday:"long",day:"numeric"});
+  const fd0=new Intl.DateTimeFormat(L,{weekday:"long",day:"numeric"}),fw=new Intl.DateTimeFormat(L,{weekday:"long"});
+  const fd={format:d=>lang==="hu"?`${fw.format(d)}, ${new Date(d).getDate()}.`:fd0.format(d)};
   let html="";
   for(let i=0;i<7;i++){
     const a=addDays(s,i),b=addDays(s,i+1),isT=now>=a.getTime()&&now<b.getTime();
